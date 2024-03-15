@@ -15,7 +15,6 @@ class DBOps:
     CRUD operation functions.
         Insert, Read, Update, and Delete a file or record.
     """
-
     def connection(self) -> psycopg2.extensions.connection:
         """
         Creates a database connection object and returns it to be used to perform DB operations. 

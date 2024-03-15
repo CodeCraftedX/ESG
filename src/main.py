@@ -1,4 +1,4 @@
-from components.data_loader import DataLoader
+from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
 
