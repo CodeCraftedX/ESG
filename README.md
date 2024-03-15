@@ -22,5 +22,5 @@
         - vector_storing
         - retriever
         - agents
-        - chustom_chains 
+        - custom_chains 
         - langfuse
