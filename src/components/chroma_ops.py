@@ -1,17 +1,95 @@
-
+import chromadb
+import chromadb.utils.embedding_functions as embedding_functions
+from embedd import Embedder
+import os
 
 class ChromaOps:
     """
-    Contains methods for operations on Chroma DB
-    """
-    def connection():
-        pass
-
-    def save_embeddings():
-        pass
+    Contains methods for operations on Chroma DB.
+    Methods are about:
+        - Collections
+            - Create a collection
+            - Get a collection : to perform operations on this collection using this returned collection object
+            - Delete a collection
+        - RESET the Chroma DB : Deletes all collections and entries.
     
-    def save_embeddings_async():
-        pass
+    Once we have the collection object, we can perform actions on it using methods in Chroma DB's collection
+    documentation such as:
+        - add   : to add embeddings to a collection
+        - get   : to get embeddings and their metadata from a collection
+        - peek  : to get first few records only to check the data
+        - query : to get the n_results nearest neighbor embeddings for provided query_embeddings or query_texts
+        - modify: to modify the collection name or metadata
+        - update: to update the embeddings or documents against the provided/passed ids
+        - upsert: to update the embeddings, metadatas or documents for provided ids, or create them if they don't exist 
+        - delete: to delete the embeddings based on ids and/or a where filter
+    """
 
-    def delete_embeddings_all():
-        pass
+    def chroma_client(self):
+        """
+        creates a chroma db client and returns it.
+        """
+        chroma_client = chromadb.HttpClient(host=os.environ.get('chroma_client_host'), port = os.environ.get('chroma_client_port'))
+        return chroma_client
+
+
+    def create_collection(
+            self,
+            name : str,
+            metadata = None,
+            embedding_function = Embedder().openai_embedding_function()
+        ):
+        """
+        creates a collection in the chroma db. Raises error if the collection already exists.
+        
+        params:
+            name - The name of the collection to create.
+            metadata - Optional metadata to associate with the collection.
+            embedding_function - Function to use to embed documents. Default is OpenAI's function.
+        returns:
+            Returns newly created collection of Chroma DB. For performing actions on this collection. 
+        """
+        chroma_client = self.chroma_client()
+        created_collection = chroma_client.create_collection(
+            name=name,
+            metadata=metadata,
+            embedding_function=embedding_function,
+            get_or_create=False, 
+        )
+        return created_collection
+
+
+    def get_collection(
+            self,
+            collection_name : str,
+            embedding_function = Embedder().openai_embedding_function()
+        ):
+        """
+        Returns the collection with the name passed into collection_name
+        
+        params:
+            collection_name : name of the collection
+            embedding_function : Defaults to OpenAI embedding function from utils of Chroma DB.
+        """
+        client = self.chroma_client()
+        client.get_collection(
+            name=collection_name,
+            embedding_function=embedding_function
+        )
+
+
+    def delete_collection(self, collection_name : str) -> None:
+        """
+        Deletes a collection with the given name
+        """
+        client = self.chroma_client()
+        client.delete_collection(name=collection_name)
+
+
+    def reset_chroma(self) -> bool:
+        """
+        Deletes all the collections and entries in Chroma DB.
+        """
+        client = self.chroma_client()
+        return client.reset()
+

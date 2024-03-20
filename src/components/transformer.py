@@ -1,10 +1,5 @@
 from typing import Union, List
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-
-from langchain.document_loaders.word_document import Docx2txtLoader
-from langchain.document_loaders.pdf import PyMuPDFLoader
-from langchain.document_loaders.csv_loader import CSVLoader
-from langchain.document_loaders.text import TextLoader
 from langchain_core.documents.base import Document
 
 class Transformer:
@@ -42,4 +37,3 @@ class Transformer:
 
             return text_splitter.split_documents(document)
 
-    

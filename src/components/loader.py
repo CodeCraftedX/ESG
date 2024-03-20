@@ -26,7 +26,7 @@ class DataLoader:
             elif filetype == '.txt':
                 loader = TextLoader(file, encoding='utf-8')
 
-            return loader.load()
+            return loader.alazy_load() # async lazy load for performance gain
 
         except Exception as e:
             print(f'\033[31m{e}')
