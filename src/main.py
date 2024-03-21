@@ -1,7 +1,7 @@
 from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
-
+from components.transformer import Transformer
 
 
 """
@@ -40,10 +40,10 @@ print(len(all_files_in_databse))
 
 
 """ 3 """
-# update_file_status 
+# update_file_status - Actually, the status will be updated when loaded in vector DB.
 files_on_server = ["media/ISO-22000_food.pdf", "media/ESG_2015_education.pdf", "media/ISO-13485_mdeical_devices .pdf", "media/iso-37001_anti_bribery.pdf"]
 conn = db_ops.connection()
-db_ops.update4_file_status(conn=conn, file_paths=files_on_server, table_name="information", file_path_col="name", file_status_col="status")
+db_ops.update_file_status(conn=conn, file_paths=files_on_server, table_name="information", file_path_col="name", file_status_col="status")
 
 """ 4 """
 # Opening and reading the files
@@ -53,10 +53,30 @@ for _file in all_files_in_databse:
     loaded = lc_pdf_loader.load_documents(_file)
     all_loaded_files.append(loaded)
 
+print("Num of loaded files: ",len(all_loaded_files))
+
 """ 5 """
 # Chunking and splitting the files
+chunker = Transformer()
+
+chunked_files = []
+for file in all_loaded_files:
+    file_chunked_contents = []
+    for page in file: # extract each page contents from the loaded file of langchain type: Documents; chunk it
+        content = page.page_content
+        chunked_content = chunker.recursive_char_text_chunker_tiktoken(text=content, chunk_size = 100, chunk_overlap= 0)
+        file_chunked_contents.append(chunked_content)
+    # file_chunked_contents is list of list. Flattening it.
+    file_chunked_contents = [chunk for page in file_chunked_contents for chunk in page]
+    chunked_files.append(file_chunked_contents)
+    break
+
+print(f"Total chunked files are: {len(chunked_files)}")
+print(chunked_files[0])
+print(len(chunked_files[0]))
 
 
 
-
+""" 6 """
+# Chroma Operations
 

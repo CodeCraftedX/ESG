@@ -18,22 +18,42 @@ class Transformer:
                    loaders. Actually these are dictionaries that contain loaded text from the doc and its metadata.
     """
     
-    def recursive_char_text_chunker_tiktoken(
-        document: List[Document],
-        chunk_size: int=100,
-        chunk_overlap: int=0
-    ) -> List:
-            """
-            Splits document into chunks and returns a list of chunks.
-            Uses RecursiveCharacterTextSplitter from LangChain 
-            """
-            text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
-                encoding_name='gpt-3',
-                model_name= 'gpt-3-instruct',
-                disallowed_special="all",
-                chunk_size=chunk_size,
-                chunk_overlap=chunk_overlap
-            )
+    def recursive_char_text_chunker(
+            self,
+            text : str,
+            chunk_size: int=100,
+            chunk_overlap: int=0
+        ) -> List:
+        """
+        Splits string into chunks and returns a list of chunks.
+        Uses character based chuncking.
+        """
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            length_function = len,
+        )
+        return text_splitter.split_text(text)
 
-            return text_splitter.split_documents(document)
+
+    def recursive_char_text_chunker_tiktoken(
+            self,
+            text: str,
+            chunk_size: int=100,
+            chunk_overlap: int=0
+        ) -> List:
+        """
+        Splits document into chunks and returns a list of chunks.
+        Uses RecursiveCharacterTextSplitter for tiktoken from LangChain.
+        Uses token counts instead of chracters for chunking.
+        Creates tokens complaint with OpenAI  cl100k_base embedding models class.
+        """
+        text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
+            encoding_name='cl100k_base',
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            disallowed_special="all"
+        )
+
+        return text_splitter.split_text(text=text)
 
