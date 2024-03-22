@@ -2,6 +2,12 @@ from typing import Union, List
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_core.documents.base import Document
 
+# Direct to pysqlite3 for chroma compliance
+__import__('pysqlite3')
+import sys
+sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
+
 class Transformer:
     """
     Transforms the loaded file.
@@ -26,7 +32,8 @@ class Transformer:
         ) -> List:
         """
         Splits string into chunks and returns a list of chunks.
-        Uses character based chuncking.
+        Uses character based chuncking.# Direct to pysqlite3 for chroma compliance
+
         """
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,

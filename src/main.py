@@ -2,7 +2,18 @@ from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
 from components.transformer import Transformer
+from components.chroma_ops import ChromaOps
+from components.embedd import Embedder
+import os
+from dotenv import load_dotenv
 
+# Direct to pysqlite3 for chroma compliance
+__import__('pysqlite3')
+import sys
+sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
+# load env vars
+load_dotenv()
 
 """
 1- Load files from file system to Database and Server
@@ -72,11 +83,31 @@ for file in all_loaded_files:
     break
 
 print(f"Total chunked files are: {len(chunked_files)}")
-print(chunked_files[0])
-print(len(chunked_files[0]))
+# print(chunked_files[0])
+# print(len(chunked_files[0]))
 
 
 
 """ 6 """
 # Chroma Operations
 
+# Create, get a Collection, delete a collection
+# Embeddings: add, get, peek, delete
+# Reset Vec. DB
+
+# create a collection: iso standards
+vec_ops = ChromaOps()
+
+embd_func = Embedder().openai_embedding_function()
+
+iso_collection = vec_ops.get_or_create_collection(name="iso-standards", embedding_function=embd_func)
+
+print(f"The name of collection is: {iso_collection.name}")
+
+# add embeddings
+# iso_collection.add()
+# get embeddings
+
+# peek embeddings
+
+# reset vector store 

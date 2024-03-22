@@ -1,7 +1,17 @@
 import chromadb
 import chromadb.utils.embedding_functions as embedding_functions
-from embedd import Embedder
+from .embedd import Embedder
 import os
+from dotenv import load_dotenv
+
+# Direct to pysqlite3 for chroma compliance
+__import__('pysqlite3')
+import sys
+sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
+# load env vars
+load_dotenv()
+
 
 class ChromaOps:
     """
@@ -29,6 +39,10 @@ class ChromaOps:
         """
         creates a chroma db client and returns it.
         """
+        __import__('pysqlite3')
+        import sys
+        sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
         chroma_client = chromadb.HttpClient(host=os.environ.get('chroma_client_host'), port = os.environ.get('chroma_client_port'))
         return chroma_client
 
@@ -36,8 +50,8 @@ class ChromaOps:
     def create_collection(
             self,
             name : str,
-            metadata = None,
-            embedding_function = Embedder().openai_embedding_function()
+            embedding_function,
+            metadata = None
         ):
         """
         creates a collection in the chroma db. Raises error if the collection already exists.
@@ -50,19 +64,45 @@ class ChromaOps:
             Returns newly created collection of Chroma DB. For performing actions on this collection. 
         """
         chroma_client = self.chroma_client()
-        created_collection = chroma_client.create_collection(
-            name=name,
-            metadata=metadata,
-            embedding_function=embedding_function,
-            get_or_create=False, 
-        )
-        return created_collection
+        try:
+            created_collection = chroma_client.create_collection(
+                name=name,
+                metadata=metadata,
+                embedding_function=embedding_function,
+                get_or_create=False, 
+            )
+            return created_collection
+        except Exception:
+            raise Exception("The collection could not be created. Either issue in name or another one already exists with this name.")
 
+
+    def get_or_create_collection(
+            self,
+            name : str,
+            embedding_function,
+            metadata = None
+        ):
+        """
+        Creates a Chroma collection if not found. If a collection already exists
+        under the passed name, then returns it.
+        """
+        chroma_client = self.chroma_client()
+        try:
+            created_collection = chroma_client.get_or_create_collection(
+                name=name,
+                metadata=metadata,
+                embedding_function=embedding_function,
+            )
+            return created_collection
+        except Exception as e:
+            print(e)
+        
 
     def get_collection(
             self,
             collection_name : str,
-            embedding_function = Embedder().openai_embedding_function()
+            embedding_function,
+            metadata = None
         ):
         """
         Returns the collection with the name passed into collection_name
