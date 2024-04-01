@@ -1,3 +1,8 @@
+# Direct to pysqlite3 for chroma compliance
+__import__('pysqlite3')
+import sys
+sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
 from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
@@ -6,11 +11,9 @@ from components.chroma_ops import ChromaOps
 from components.embedd import Embedder
 import os
 from dotenv import load_dotenv
-
-# Direct to pysqlite3 for chroma compliance
-__import__('pysqlite3')
-import sys
-sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+import openai
+import uuid
+from langchain_openai import OpenAIEmbeddings
 
 # load env vars
 load_dotenv()
@@ -35,7 +38,7 @@ files = get_files(file_dir="data_to_load_from_2_db")
 # load it in DB
 for file in files:
     conn = db_ops.connection()
-    # db_ops.save_file_to_postgres(conn=conn, file_path=file, table_name="information", col_name="name")
+    db_ops.save_file_to_postgres(conn=conn, file_path=file, table_name="information", col_name="name")
 
 
 """ 2 """
@@ -82,7 +85,7 @@ for file in all_loaded_files:
     chunked_files.append(file_chunked_contents)
     break
 
-print(f"Total chunked files are: {len(chunked_files)}")
+print(f"Total chunked files are: {len(chunked_files)}\n")
 # print(chunked_files[0])
 # print(len(chunked_files[0]))
 
@@ -98,16 +101,56 @@ print(f"Total chunked files are: {len(chunked_files)}")
 # create a collection: iso standards
 vec_ops = ChromaOps()
 
-embd_func = Embedder().openai_embedding_function()
+openai_key = os.environ.get('OPENAI_API_KEY')
+print(openai_key)
+embedder = Embedder()
+embd_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
+iso_collection = vec_ops.get_or_create_collection(
+    name="iso-standards",
+    embedding_function=embd_func,
+    metadata={"hnsw:space" : "cosine"}) # l2, cosine, ip:inner-product
 
-iso_collection = vec_ops.get_or_create_collection(name="iso-standards", embedding_function=embd_func)
+print(f"The name of collection is: {iso_collection.name}\n\n")
 
-print(f"The name of collection is: {iso_collection.name}")
+# #---------------
+# for file in chunked_files: # chunked files is a list of lists; each list is a complete file; each files is a list of chunks
+#     print(len(file))
+#     print(file)
+#     for chunk in file:
+#         print(chunk)
+#         break
+# #---------------
+# EMBEDDINGS
+# ----------------
 
-# add embeddings
-# iso_collection.add()
-# get embeddings
+# # Embedding generation via OpenAI_Embedding Function
+# print("---**", len(chunked_files[0]))
+# embeddings_list = embedder.openai_embeddings(documents=chunked_files[0])
+# print(type(embeddings_list))
+
+# print(f"Embeddings are: \n\n {embeddings_list[0]} \n\n")
+
+
+# *** Embeddings via Chroma DB generation and Saving ***
+file_1 = chunked_files[0]
+try:
+    iso_collection.add(ids=[str(uuid.uuid4()) for _ in range(len(file_1))], documents=file_1)
+except openai._exceptions.RateLimitError as RateLimitError:
+    if RateLimitError.code=="insufficient_quota":
+        print("\033[31m"+"Cannot generate embeddings : insufficient_quota"+"\033[0m")
+
 
 # peek embeddings
+retrieved_embeds = iso_collection.peek(limit=2)
+print(retrieved_embeds)
 
-# reset vector store 
+
+# get embeddings
+
+
+# delete the collection
+vec_ops.delete_collection(collection_name="iso-standards")
+
+# reset the vector database
+if vec_ops.reset_chroma():
+    print("Chroma has been reset.")

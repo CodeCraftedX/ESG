@@ -34,5 +34,5 @@ class DataLoader:
             return loader.load()
 
         except Exception as e:
-            print(f'\033[31m{e}')
+            print(f"\033[31m {e} \033[0m")
             return []

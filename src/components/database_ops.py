@@ -57,7 +57,7 @@ class DBOps:
             # check if a file with similar name already exists on the server
             files_on_the_server = get_files(file_dir=save_to)
             if file_location in files_on_the_server:
-                raise Exception("\033[32m"+"Another file already exists with the same name.")
+                raise Exception("\033[31m"+"Another file already exists with the same name."+"\033[0m")
 
             # Copy the file to the destination
             shutil.copy(file_path, file_location)

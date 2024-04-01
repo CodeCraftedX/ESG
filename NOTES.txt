@@ -1,0 +1,7 @@
+Notes & Observations:
+-------------
+
+- More chunks; more api calls; more charges as no. of calls are limited;
+- 
+- 
+- 

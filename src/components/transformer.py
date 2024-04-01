@@ -1,11 +1,11 @@
-from typing import Union, List
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_core.documents.base import Document
-
 # Direct to pysqlite3 for chroma compliance
 __import__('pysqlite3')
 import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
+from typing import Union, List
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_core.documents.base import Document
 
 
 class Transformer:
