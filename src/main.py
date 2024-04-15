@@ -173,19 +173,22 @@ from components.chain import Chainer
 
 
 # Setup LLM and QA chain; set temperature low to keep hallucinations in check
-LLM = ChatOpenAI(model_name="gpt-3.5-turbo-0125",temperature=0, streaming=False)
+LLM = ChatOpenAI(model_name="gpt-3.5-turbo-0125", temperature=0, streaming=False)
 
 # Retriever : BaseRetrieval with compression
 chroma_clnt = vec_ops.chroma_client()
-retriever_obj = Retriever.retrieve(chroma_client=chroma_clnt, use_compression=True) 
+rtrv_instance = Retriever()
+retriever_obj = rtrv_instance.retrieve(chroma_client=chroma_clnt, use_compression=True) 
 
 # Memory : ConversationBufferMemory
-MEMORY = ChatMemory.init_conv_buf_memory()
+mem_instance = ChatMemory()
+MEMORY = mem_instance.init_conv_buf_memory()
 
 # Conversational Chains
-conv_chain = Chainer.retrieval_chain(retriever_obj, MEMORY, LLM)
-flare_chain = Chainer.retrieval_chain(retriever_obj, MEMORY, LLM, use_flare=True)
-moderated_conv_chain = Chainer.moderated_chain(retriever=retriever_obj, MEMORY=MEMORY, LLM=LLM, use_flare=False)
+chn_instance = Chainer()
+conv_chain = chn_instance.retrieval_chain(retriever_obj, MEMORY, LLM)
+flare_chain = chn_instance.retrieval_chain(retriever_obj, MEMORY, LLM, use_flare=True)
+moderated_conv_chain = chn_instance.moderated_chain(retriever=retriever_obj, MEMORY=MEMORY, LLM=LLM, use_flare=False)
 
 
 
@@ -207,6 +210,6 @@ while True:
             "chat_history": MEMORY.chat_memory.messages,
         }
 
-    lang_response = moderated_conv_chain.run(params)
+    # lang_response = moderated_conv_chain.run(params)
+    lang_response = conv_chain.invoke(params)
     print(lang_response)
-    
