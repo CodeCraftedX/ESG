@@ -1,6 +1,7 @@
 import os
+from typing import List
 
-def get_files(file_dir : str):
+def get_files(file_dir : str) -> List[str]:
     """
     Returns file paths for files to be loaded from the passed directory.
     This is to load files from file system into Postgres

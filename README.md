@@ -24,3 +24,6 @@
         - agents
         - custom_chains 
         - langfuse
+
+docker run -d -p 5433:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres --name postgres16 -t postgres:16.0
+docker run -p 8000:8000 --network=bridge --name chroma-db -e ALLOW_RESET=True chromadb/chroma

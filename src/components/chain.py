@@ -6,7 +6,7 @@ from langchain.chains import (
 )
 from langchain.schema import BaseRetriever 
 from langchain.chains.base import Chain
-from langchain.memory import ConversationBufferMemory
+from langchain import memory
 from typing import Any
 
 class Chainer:
@@ -16,8 +16,8 @@ class Chainer:
     
     def retrieval_chain(
             self,
-            retriever: BaseRetriever,
-            MEMORY : ConversationBufferMemory,
+            retriever: Any,
+            MEMORY : Any,
             LLM : Any,
             max_tokens_limit : int | None = 4000,
             use_flare: bool = False,
@@ -53,14 +53,14 @@ class Chainer:
                 **params
             )
         return ConversationalRetrievalChain.from_llm(
-            **params
+            **params,
         )
 
 
     def moderated_chain(
             self, 
             retriever,
-            MEMORY : ConversationBufferMemory,
+            MEMORY : Any,
             LLM : Any,
             max_tokens_limit : int | None = 4000,
             use_flare: bool = False,

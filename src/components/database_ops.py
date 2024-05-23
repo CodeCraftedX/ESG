@@ -46,6 +46,7 @@ class DBOps:
         """
         try:
             # Connect to the PostgreSQL database
+            conn = self.connection()
             cursor = conn.cursor()
 
             # extracting file name from file_path
@@ -96,6 +97,7 @@ class DBOps:
             # do not have LOADED in their status column
             if not loaded_flag: 
                 # open cursor to perform db operations
+                conn = self.connection()
                 cursor = conn.cursor()
 
                 # query the db - fetching record
@@ -110,6 +112,7 @@ class DBOps:
             
             else: # Load all the files irrespective of their LOADED status 
                 # open cursor to perform db operations
+                conn = self.connection()
                 cursor = conn.cursor()
 
                 # query the db - fetching records
@@ -146,6 +149,7 @@ class DBOps:
         """
         try:
             # open cursor to perform db operations
+            conn = self.connection()
             cursor = conn.cursor()
 
             # update the status of the passed files

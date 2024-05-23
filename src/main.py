@@ -31,13 +31,13 @@ x- Perform QA / Chat on these files
 
 
 db_ops = DBOps()
+conn = db_ops.connection()
 
 """ 1 """
 # get file paths
 files = get_files(file_dir="data_to_load_from_2_db")
 # load it in DB
 for file in files:
-    conn = db_ops.connection()
     db_ops.save_file_to_postgres(conn=conn, file_path=file, table_name="information", col_name="name")
 
 
@@ -104,9 +104,10 @@ vec_ops = ChromaOps()
 openai_key = os.environ.get('OPENAI_API_KEY')
 print(openai_key)
 embedder = Embedder()
+collection_name = "iso-standards"
 embd_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
 iso_collection = vec_ops.get_or_create_collection(
-    name="iso-standards",
+    name=collection_name,
     embedding_function=embd_func,
     metadata={"hnsw:space" : "cosine"}) # l2, cosine, ip:inner-product
 
@@ -143,7 +144,7 @@ print(f"The name of collection is: {iso_collection.name}\n\n")
 # peek embeddings
 retrieved_embeds = iso_collection.peek(limit=1)
 # print(retrieved_embeds)
-print(len(retrieved_embeds['embeddings'][0]))
+print(len(retrieved_embeds['embeddings']))
 
 
 # delete the collection
@@ -177,8 +178,7 @@ LLM = ChatOpenAI(model_name="gpt-3.5-turbo-0125", temperature=0, streaming=False
 
 # Retriever : BaseRetrieval with compression
 chroma_clnt = vec_ops.chroma_client()
-rtrv_instance = Retriever()
-retriever_obj = rtrv_instance.retrieve(chroma_client=chroma_clnt, use_compression=True) 
+retriever_obj = Retriever.retrieve(Retriever, chroma_client=chroma_clnt, collection_name=collection_name, embeddings=embd_func, use_compression=True) 
 
 # Memory : ConversationBufferMemory
 mem_instance = ChatMemory()

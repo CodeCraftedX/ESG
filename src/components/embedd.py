@@ -9,8 +9,6 @@ from typing_extensions import List
 import openai
 import os
 
-
-
 # load env vars
 load_dotenv()
 
@@ -27,7 +25,6 @@ class Embedder:
         """
         Returns an OpenAI embedding function against the passed arguments from 
         Chromadb built-in utils to support embedding generation using chromadb wrapper for OpenAI embeddings.
-        
         params:
             api_key : openai api key.
             model_name : defaults to openai's text-embedding-3-small model.
@@ -39,10 +36,25 @@ class Embedder:
                 model_name=model_name
             )
             return embeding_func    
-        
         else:
             return None
-        
+    
+    def openai_embeddings_object(self) -> OpenAIEmbeddings:
+        """
+        Return object used to create embedding
+        """
+        return OpenAIEmbeddings(
+            model="text-embedding-3-small",
+            dimensions=512,
+            tiktoken_enabled=True,
+            tiktoken_model_name="text-embedding-3-small",
+            api_key=os.environ.get("OPENAI_API_KEY"),
+            organization=None,
+            chunk_size=4000, #     Maximum number of texts to embed in each batch
+            retry_min_seconds=3,
+            max_retries=3,
+            disallowed_special="all"
+        )
 
     def openai_embeddings(self, documents : List):
         """
