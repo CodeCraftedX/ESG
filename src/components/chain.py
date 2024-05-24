@@ -12,7 +12,7 @@ from langchain.chains.base import Chain
 from langchain import memory
 from typing import Any, Union
 from langchain.prompts import PromptTemplate
-from langchain.llms import OpenAI
+from langchain_openai import OpenAI
 from langchain_core.pydantic_v1 import BaseModel
 
 class Chainer:

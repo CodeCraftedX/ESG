@@ -2,7 +2,7 @@
 __import__('pysqlite3')
 import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
-
+sys.path.append("..")
 from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
@@ -177,26 +177,16 @@ class ParentChildPipeline:
         
         try:
             # QA Cycle
-            flare_choice = input("If FLARE, enter F").lower()
+            user_query = "What is ESG?"
 
-            while True:
-                user_query = input("Enter your question or Q for quit: \n")
+            params = {
+                "question": user_query,
+                "chat_history": MEMORY.chat_memory.messages,
+            }
 
-                if user_query.lower()=='q':
-                    print("Thanks for the chat. Now quitting.")
-                    break
-
-                if flare_choice=='f':
-                    params = {'user_input' : user_query}
-                else:
-                    params = {
-                        "question": user_query,
-                        "chat_history": MEMORY.chat_memory.messages,
-                    }
-
-                # lang_response = moderated_conv_chain.run(params)
-                lang_response = conv_chain.invoke(params)
-                print(lang_response)
+            # lang_response = moderated_conv_chain.run(params)
+            lang_response = conv_chain.invoke(params)
+            print("LLM Response: ", lang_response)
             
         except Exception as e:
             raise e
