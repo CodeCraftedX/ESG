@@ -33,20 +33,20 @@ files_without_loaded_status = db_ops.get_all_file_paths(conn=conn, table_name="i
 
 # loading all files irrespective of the LOADED status
 conn = db_ops.connection()
-all_files_in_databse = db_ops.get_all_file_paths(conn=conn, table_name="information", file_path_col="name", loaded_flag=True, file_status_col="status")
-print(len(all_files_in_databse))
+all_files_in_database = db_ops.get_all_file_paths(conn=conn, table_name="information", file_path_col="name", loaded_flag=True, file_status_col="status")
+print(len(all_files_in_database))
 
 
 """ 3 """
 # update_file_status 
-files_on_server = ["media/ISO-22000_food.pdf", "media/ESG_2015_education.pdf", "media/ISO-13485_mdeical_devices .pdf", "media/iso-37001_anti_bribery.pdf"]
+files_on_server = ["media/ISO-22000_food.pdf", "media/ESG_2015_education.pdf", "media/ISO-13485_medical_devices.pdf", "media/iso-37001_anti_bribery.pdf"]
 conn = db_ops.connection()
 db_ops.update_file_status(conn=conn, file_paths=files_on_server, table_name="information", file_path_col="name", file_status_col="status")
 
 
 """ Deletion """
 # delete_file 
-files_to_delete = ["ISO-22000_food.pdf", "ESG_2015_education.pdf", "ISO-13485_mdeical_devices .pdf", "iso-37001_anti_bribery.pdf"]
+files_to_delete = ["ISO-22000_food.pdf", "ESG_2015_education.pdf", "ISO-13485_medical_devices.pdf", "iso-37001_anti_bribery.pdf"]
 for _file in files_to_delete:
     db_ops.delete_file(file_name=_file, table_name="information", file_path_col="name")
 

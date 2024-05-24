@@ -1,6 +1,17 @@
 {
     "cSpell.words": [
+        "Beena",
+        "chromadb",
         "chunker",
+        "docstore",
+        "dotenv",
+        "Embedder",
+        "hnsw",
+        "huggingface",
+        "langchain",
+        "llms",
+        "openai",
+        "pysqlite",
         "tiktoken"
     ]
 }

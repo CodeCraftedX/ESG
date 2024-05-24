@@ -2,6 +2,9 @@
 from langchain_openai import OpenAI
 from langchain_core.chat_history import BaseChatMessageHistory
 from langchain.memory.chat_memory import BaseChatMemory
+from langchain.memory.buffer import ConversationBufferMemory
+from langchain.memory.buffer_window import ConversationBufferWindowMemory
+from langchain.memory import ConversationSummaryMemory, ConversationSummaryBufferMemory
 import os
 from dotenv import load_dotenv
 from langchain_community.llms.huggingface_pipeline import HuggingFacePipeline

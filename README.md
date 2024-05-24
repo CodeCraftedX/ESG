@@ -37,5 +37,5 @@ CREATE TABLE information (
 INSERT INTO information (name, status) VALUES
 ('ESG_2015_education.pdf', 'LOADED'),
 ('ISO-22000_food.pdf', 'LOADED'),
-('ISO-13485_mdeical_devices .pdf', 'LOADED'),
+('ISO-13485_medical_devices.pdf', 'LOADED'),
 ('iso-37001_anti_bribery.pdf', 'LOADED');

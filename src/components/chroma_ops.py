@@ -1,6 +1,6 @@
 import chromadb
 import chromadb.utils.embedding_functions as embedding_functions
-from .embedd import Embedder
+from .embedder import Embedder
 from chromadb.api.models.Collection import Collection
 import os
 from dotenv import load_dotenv
@@ -34,7 +34,7 @@ class ChromaOps:
         - query: to get the n_results nearest neighbor embeddings for provided query_embeddings or query_texts
         - modify: to modify the collection name or metadata
         - update: to update the embeddings or documents against the provided/passed ids
-        - upsert: to update the embeddings, metadatas or documents for provided ids, or create them if they don't exist 
+        - upsert: to update the embeddings, metadata or documents for provided ids, or create them if they don't exist 
         - delete: to delete the embeddings based on ids and/or a where filter
     """
 

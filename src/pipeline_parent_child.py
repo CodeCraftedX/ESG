@@ -7,7 +7,7 @@ from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
 from components.chroma_ops import ChromaOps
-from components.embedd import Embedder
+from components.embedder import Embedder
 from langchain_openai import ChatOpenAI
 from langchain.schema import BaseRetriever
 from components.retrieve import Retriever
@@ -101,10 +101,10 @@ class ParentChildPipeline:
             vec_ops = ChromaOps()
             openai_key = os.environ.get('OPENAI_API_KEY')
             embedder = Embedder()
-            embd_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
+            embed_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
             iso_collection = vec_ops.get_or_create_collection(
                 name=collection_name,
-                embedding_function=embd_func,
+                embedding_function=embed_func,
                 metadata={"hnsw:space" : "cosine"}) # l2, cosine, ip:inner-product
             print(f"The name of collection is: {iso_collection.name}\n\n")
             return (vec_ops, iso_collection)
@@ -116,9 +116,9 @@ class ParentChildPipeline:
         Initialize the Parent Child Retriever
         """
         try:
-            chroma_clnt = vec_ops.chroma_client()
+            chroma_client = vec_ops.chroma_client()
             store = InMemoryStore()
-            rtrv_instance = Retriever.parent_child_retriever(Retriever, chroma_client=chroma_clnt, collection_name=collection_name, store=store)
+            rtrv_instance = Retriever.parent_child_retriever(Retriever, chroma_client=chroma_client, collection_name=collection_name, store=store)
             return rtrv_instance
         except Exception as e:
             raise e
@@ -218,8 +218,8 @@ class ParentChildPipeline:
 
         rtrv_instance = self.__pipeline_initialize_parent_child_retriever(vec_ops, collection_name)
         
-        len_embds = self.__pipeline_check_embeddings(iso_collection)
-        if len_embds == 0:
+        len_embeddings = self.__pipeline_check_embeddings(iso_collection)
+        if len_embeddings == 0:
             docs = [doc for docs in all_loaded_files for doc in docs]
             self.__pipeline_create_embedding_in_collection(docs, rtrv_instance)
         

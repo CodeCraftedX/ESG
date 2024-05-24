@@ -9,7 +9,7 @@ from components.database_ops import DBOps
 from components.file_reader import get_files
 from components.transformer import Transformer
 from components.chroma_ops import ChromaOps
-from components.embedd import Embedder
+from components.embedder import Embedder
 from langchain_openai import ChatOpenAI
 from components.retrieve import Retriever
 from components.memory import ChatMemory
@@ -126,10 +126,10 @@ class MainPipeline:
             vec_ops = ChromaOps()
             openai_key = os.environ.get('OPENAI_API_KEY')
             embedder = Embedder()
-            embd_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
+            embed_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
             iso_collection = vec_ops.get_or_create_collection(
                 name=collection_name,
-                embedding_function=embd_func,
+                embedding_function=embed_func,
                 metadata={"hnsw:space" : "cosine"}) # l2, cosine, ip:inner-product
             print(f"The name of collection is: {iso_collection.name}\n\n")
             return (vec_ops, iso_collection)
@@ -178,8 +178,8 @@ class MainPipeline:
             LLM = ChatOpenAI(model_name="gpt-3.5-turbo-0125", temperature=0, streaming=False)
 
             # Retriever : BaseRetrieval with compression
-            chroma_clnt = vec_ops.chroma_client()
-            retriever_obj = Retriever.retrieve(Retriever, chroma_client=chroma_clnt, use_compression=True, collection_name=collection_name) 
+            chroma_client = vec_ops.chroma_client()
+            retriever_obj = Retriever.retrieve(Retriever, chroma_client=chroma_client, use_compression=True, collection_name=collection_name) 
 
             # Memory : ConversationBufferMemory
             mem_instance = ChatMemory()
@@ -243,8 +243,8 @@ class MainPipeline:
         
         vec_ops, iso_collection = self.__pipeline_chroma_initialize_collection(collection_name)
         
-        len_embds = self.__pipeline_check_embeddings(iso_collection)
-        if len_embds == 0:
+        len_embeddings = self.__pipeline_check_embeddings(iso_collection)
+        if len_embeddings == 0:
             self.__pipeline_create_embedding_in_collection(chunked_files, iso_collection)
         
         MEMORY, conv_chain = self.__pipeline_setup_LLM(vec_ops, collection_name)

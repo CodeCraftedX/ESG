@@ -8,7 +8,7 @@ from components.database_ops import DBOps
 from components.file_reader import get_files
 from components.transformer import Transformer
 from components.chroma_ops import ChromaOps
-from components.embedd import Embedder
+from components.embedder import Embedder
 import os
 from dotenv import load_dotenv
 import openai
@@ -48,14 +48,14 @@ conn = db_ops.connection()
 
 # loading all files irrespective of the LOADED status
 conn = db_ops.connection()
-all_files_in_databse = db_ops.get_all_file_paths(conn=conn, table_name="information", file_path_col="name", loaded_flag=True, file_status_col="status")
-all_files_in_databse = [file_path for tpl in all_files_in_databse for file_path in tpl]
-print(len(all_files_in_databse))
+all_files_in_database = db_ops.get_all_file_paths(conn=conn, table_name="information", file_path_col="name", loaded_flag=True, file_status_col="status")
+all_files_in_database = [file_path for tpl in all_files_in_database for file_path in tpl]
+print(len(all_files_in_database))
 
 
 """ 3 """
 # update_file_status - Actually, the status will be updated when loaded in vector DB.
-files_on_server = ["media/ISO-22000_food.pdf", "media/ESG_2015_education.pdf", "media/ISO-13485_mdeical_devices .pdf", "media/iso-37001_anti_bribery.pdf"]
+files_on_server = ["media/ISO-22000_food.pdf", "media/ESG_2015_education.pdf", "media/ISO-13485_medical_devices.pdf", "media/iso-37001_anti_bribery.pdf"]
 conn = db_ops.connection()
 db_ops.update_file_status(conn=conn, file_paths=files_on_server, table_name="information", file_path_col="name", file_status_col="status")
 
@@ -63,7 +63,7 @@ db_ops.update_file_status(conn=conn, file_paths=files_on_server, table_name="inf
 # Opening and reading the files
 all_loaded_files = []
 lc_pdf_loader = DataLoader()
-for _file in all_files_in_databse:
+for _file in all_files_in_database:
     loaded = lc_pdf_loader.load_documents(_file)
     all_loaded_files.append(loaded)
 
@@ -105,10 +105,10 @@ openai_key = os.environ.get('OPENAI_API_KEY')
 print(openai_key)
 embedder = Embedder()
 collection_name = "iso-standards"
-embd_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
+embed_func = embedder.chroma_openai_embedding_function(open_api_key=openai_key)
 iso_collection = vec_ops.get_or_create_collection(
     name=collection_name,
-    embedding_function=embd_func,
+    embedding_function=embed_func,
     metadata={"hnsw:space" : "cosine"}) # l2, cosine, ip:inner-product
 
 print(f"The name of collection is: {iso_collection.name}\n\n")
@@ -177,8 +177,8 @@ from components.chain import Chainer
 LLM = ChatOpenAI(model_name="gpt-3.5-turbo-0125", temperature=0, streaming=False)
 
 # Retriever : BaseRetrieval with compression
-chroma_clnt = vec_ops.chroma_client()
-retriever_obj = Retriever.retrieve(Retriever, chroma_client=chroma_clnt, collection_name=collection_name, embeddings=embd_func, use_compression=True) 
+chroma_client = vec_ops.chroma_client()
+retriever_obj = Retriever.retrieve(Retriever, chroma_client=chroma_client, collection_name=collection_name, embeddings=embed_func, use_compression=True) 
 
 # Memory : ConversationBufferMemory
 mem_instance = ChatMemory()
