@@ -1,6 +1,7 @@
 from langchain.memory import ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory
 from langchain_openai import OpenAI
 from langchain_core.chat_history import BaseChatMessageHistory
+from langchain.memory.chat_memory import BaseChatMemory
 import os
 from dotenv import load_dotenv
 from langchain_community.llms.huggingface_pipeline import HuggingFacePipeline
@@ -18,7 +19,7 @@ class ChatMemory:
     """
 
     @staticmethod
-    def init_conv_buf_memory():
+    def init_conv_buf_memory() -> BaseChatMemory:
         """
         Initialize the memory for contextual conversation.
         We are caching this, so it won't be deleted every time, we restart the server.
@@ -30,7 +31,7 @@ class ChatMemory:
         )
 
     @staticmethod
-    def init_conv_buf_wind_memory(cls, k: int = 5):
+    def init_conv_buf_wind_memory(cls, k: int = 5) -> BaseChatMemory:
         """
         Takes into account only the last `k` interactions with LLM.
         e.g. if k = 5 it takes last 5 messages with the LLM.
@@ -43,7 +44,7 @@ class ChatMemory:
         )
 
     @staticmethod
-    def init_conv_summary_memory(cls, chat_memory: BaseChatMessageHistory = None) -> ConversationSummaryMemory:
+    def init_conv_summary_memory(cls, chat_memory: BaseChatMessageHistory = None) -> BaseChatMemory:
         """
         This creates the summary of the conversation over time with each interaction.
         However it can utilizes the old chat memory if provided as argument.
@@ -63,7 +64,7 @@ class ChatMemory:
         )
 
     @staticmethod
-    def init_conv_summary_wind_memory(cls, chat_memory: BaseChatMessageHistory = None, max_token_limit: int = 2000) -> ConversationSummaryBufferMemory:
+    def init_conv_summary_wind_memory(cls, chat_memory: BaseChatMessageHistory = None, max_token_limit: int = 2000) -> BaseChatMemory:
         """
         Takes into account the max_token_limit provided as argument.
         Default for the LangChain is 2000 tokens but can be modified.

@@ -29,7 +29,7 @@ class Transformer:
             text : str,
             chunk_size: int=100,
             chunk_overlap: int=0
-        ) -> List:
+        ) -> List[str]:
         """
         Splits string into chunks and returns a list of chunks.
         Uses character based chuncking.# Direct to pysqlite3 for chroma compliance
@@ -48,7 +48,7 @@ class Transformer:
             text: str,
             chunk_size: int=100,
             chunk_overlap: int=0
-        ) -> List:
+        ) -> List[str]:
         """
         Splits document into chunks and returns a list of chunks.
         Uses RecursiveCharacterTextSplitter for tiktoken from LangChain.

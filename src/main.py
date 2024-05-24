@@ -126,7 +126,7 @@ print(f"The name of collection is: {iso_collection.name}\n\n")
 
 # # Embedding generation via OpenAI_Embedding Function
 # print("---**", len(chunked_files[0]))
-# embeddings_list = embedder.openai_embeddings(documents=chunked_files[0])
+# embeddings_list = embedder.get_openai_embeddings(documents=chunked_files[0])
 # print(type(embeddings_list))
 
 # print(f"Embeddings are: \n\n {embeddings_list[0]} \n\n")

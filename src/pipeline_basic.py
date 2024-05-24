@@ -140,12 +140,19 @@ class MainPipeline:
         Creates Embedding using OpenAI
         """
         try:
-            # TODO: Can change to take all files
-            files = chunked_files[0]
+            files = chunked_files
             iso_collection.add(ids=[str(uuid.uuid4()) for _ in range(len(files))], documents=files)
         except openai._exceptions.RateLimitError as RateLimitError:
             if RateLimitError.code == "insufficient_quota":
                 print("\033[31m" + "Cannot generate embeddings: insufficient_quota" + "\033[0m")
+        except openai._exceptions.AuthenticationError as AuthenticationError:
+            if AuthenticationError.code=='invalid_api_key':
+                print("\033[31m"+"Invalid Key - The OpenI api key is invalid."+"\033[0m")
+                print(AuthenticationError.message)
+        except openai._exceptions.APIConnectionError as APIConnectionError:
+            print(APIConnectionError.message)
+        except openai._exceptions.APIError as APIError:
+            print(APIError.message)
         except openai.error.InvalidRequestError as e:
             print(f"Invalid request error: {e}")
         except openai.error.OpenAIError as e:

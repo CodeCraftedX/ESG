@@ -4,7 +4,8 @@ from .embedd import Embedder
 from chromadb.api.models.Collection import Collection
 import os
 from dotenv import load_dotenv
-from typing import Union
+from typing import Union, Dict, Any
+from chromadb.api import ClientAPI
 
 # Direct to pysqlite3 for chroma compliance
 __import__('pysqlite3')
@@ -21,23 +22,23 @@ class ChromaOps:
     Methods are about:
         - Collections
             - Create a collection
-            - Get a collection : to perform operations on this collection using this returned collection object
+            - Get a collection: to perform operations on this collection using this returned collection object
             - Delete a collection
-        - RESET the Chroma DB : Deletes all collections and entries.
+        - RESET the Chroma DB: Deletes all collections and entries.
     
     Once we have the collection object, we can perform actions on it using methods in Chroma DB's collection
     documentation such as:
-        - add   : to add embeddings to a collection
-        - get   : to get embeddings and their metadata from a collection
-        - peek  : to get first few records only to check the data
-        - query : to get the n_results nearest neighbor embeddings for provided query_embeddings or query_texts
+        - add  : to add embeddings to a collection
+        - get  : to get embeddings and their metadata from a collection
+        - peek : to get first few records only to check the data
+        - query: to get the n_results nearest neighbor embeddings for provided query_embeddings or query_texts
         - modify: to modify the collection name or metadata
         - update: to update the embeddings or documents against the provided/passed ids
         - upsert: to update the embeddings, metadatas or documents for provided ids, or create them if they don't exist 
         - delete: to delete the embeddings based on ids and/or a where filter
     """
 
-    def chroma_client(self):
+    def chroma_client(self) -> ClientAPI:
         """
         creates a chroma db client and returns it.
         """
@@ -51,10 +52,10 @@ class ChromaOps:
 
     def create_collection(
             self,
-            name : str,
+            name: str,
             embedding_function,
-            metadata = None
-        ):
+            metadata: Dict[str, Any] = None
+        ) -> Collection:
         """
         creates a collection in the chroma db. Raises error if the collection already exists.
         
@@ -80,10 +81,10 @@ class ChromaOps:
 
     def get_or_create_collection(
             self,
-            name : str,
+            name: str,
             embedding_function,
-            metadata = None
-        ):
+            metadata: Dict[str, Any] = None
+        ) -> Collection:
         """
         Creates a Chroma collection if not found. If a collection already exists
         under the passed name, then returns it.
@@ -102,16 +103,16 @@ class ChromaOps:
 
     def get_collection(
             self,
-            collection_name : str,
+            collection_name: str,
             embedding_function = None,
-            metadata = None
+            metadata: Dict[str, Any] = None
         ) -> Union[Collection, bool]:
         """
         Returns the collection with the name passed into collection_name or return false if it doesn't exists
         
         params:
-            collection_name : name of the collection
-            embedding_function : Defaults to OpenAI embedding function from utils of Chroma DB.
+            collection_name: name of the collection
+            embedding_function: Defaults to OpenAI embedding function from utils of Chroma DB.
         """
         try:
             client = self.chroma_client()
@@ -125,7 +126,7 @@ class ChromaOps:
             return False
         
 
-    def delete_collection(self, collection_name : str) -> None:
+    def delete_collection(self, collection_name: str) -> None:
         """
         Deletes a collection with the given name
         """

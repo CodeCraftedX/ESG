@@ -6,13 +6,14 @@ from langchain.chains import (
     LLMChain,
     StuffDocumentsChain
 )
+from langchain.memory.chat_memory import BaseChatMemory
 from langchain.schema import BaseRetriever 
 from langchain.chains.base import Chain
 from langchain import memory
 from typing import Any, Union
 from langchain.prompts import PromptTemplate
 from langchain.llms import OpenAI
-
+from langchain_core.pydantic_v1 import BaseModel
 
 class Chainer:
     """
@@ -21,9 +22,9 @@ class Chainer:
     
     def retrieval_chain(
             self,
-            retriever: Any,
-            MEMORY: Any,
-            LLM: Any,
+            retriever: BaseRetriever,
+            MEMORY: BaseChatMemory,
+            LLM: BaseModel,
             max_tokens_limit: Union[int, None] = 4000,
             use_flare: bool = False,
         ) -> Chain:
@@ -89,9 +90,9 @@ class Chainer:
 
     def moderated_chain(
             self, 
-            retriever,
-            MEMORY : Any,
-            LLM : Any,
+            retriever: BaseRetriever,
+            MEMORY : BaseChatMemory,
+            LLM : BaseModel,
             max_tokens_limit : int | None = 4000,
             use_flare: bool = False,
         ) -> Chain:

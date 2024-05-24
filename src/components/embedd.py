@@ -6,6 +6,7 @@ from chromadb.utils import embedding_functions
 from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
 from typing_extensions import List
+from langchain.docstore.document import Document
 import openai
 import os
 
@@ -19,15 +20,15 @@ class Embedder:
     
     def chroma_openai_embedding_function(
             self,
-            open_api_key : str | None = None,
-            model_name : str ='text-embedding-3-small'
+            open_api_key: str | None = None,
+            model_name: str ='text-embedding-3-small'
         ) -> embedding_functions.OpenAIEmbeddingFunction:
         """
         Returns an OpenAI embedding function against the passed arguments from 
         Chromadb built-in utils to support embedding generation using chromadb wrapper for OpenAI embeddings.
         params:
-            api_key : openai api key.
-            model_name : defaults to openai's text-embedding-3-small model.
+            api_key: openai api key.
+            model_name: defaults to openai's text-embedding-3-small model.
         """
         # if api key is passed i.e. not None, then use it, else, load the one set in .env file
         if open_api_key:
@@ -37,9 +38,17 @@ class Embedder:
             )
             return embeding_func    
         else:
-            return None
+            open_api_key_os = os.environ.get("OPENAI_API_KEY")
+            if open_api_key_os is None:
+                return None
+            else:
+                embeding_func = embedding_functions.OpenAIEmbeddingFunction(
+                    api_key=open_api_key_os,
+                    model_name=model_name
+                )
+                return embeding_func
     
-    def openai_embeddings_object(self) -> OpenAIEmbeddings:
+    def openai_embedding_function(self) -> OpenAIEmbeddings:
         """
         Return object used to create embedding
         """
@@ -56,7 +65,7 @@ class Embedder:
             disallowed_special="all"
         )
 
-    def openai_embeddings(self, documents : List):
+    def get_openai_embeddings(self, documents: List[Document]) -> List[List[float]]:
         """
         Uses OpenAIEmbeddings from langchain_openai to generate embeddings of passed documents.
         """
