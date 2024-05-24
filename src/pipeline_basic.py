@@ -4,6 +4,7 @@ import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
 
 from components.loader import DataLoader
+from langchain.memory.chat_memory import BaseChatMemory
 from components.database_ops import DBOps
 from components.file_reader import get_files
 from components.transformer import Transformer
@@ -14,15 +15,15 @@ from components.retrieve import Retriever
 from components.memory import ChatMemory
 from langchain.docstore.document import Document
 from components.chain import Chainer
+
 from langchain.chains.base import Chain
-from langchain.memory import ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory
+
 from chromadb.api.models.Collection import Collection
-from langchain.chains.conversational_retrieval.base import ConversationalRetrievalChain
 import os
 import uuid
 import openai
 from dotenv import load_dotenv
-from typing import List, Tuple, Optional, Union
+from typing import List, Tuple
 # load env vars
 load_dotenv()
 
@@ -168,7 +169,7 @@ class MainPipeline:
         except Exception as e:
             raise e
 
-    def __pipeline_setup_LLM(self, vec_ops: ChromaOps, collection_name: str) -> Tuple[Union[ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory], ConversationalRetrievalChain]:
+    def __pipeline_setup_LLM(self, vec_ops: ChromaOps, collection_name: str) -> Tuple[BaseChatMemory, Chain]:
         """
         Setup LLM and QA Chain
         """
@@ -195,7 +196,7 @@ class MainPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_qa_cycle(self, MEMORY: Union[ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory], conv_chain: Chain) -> None: 
+    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain) -> None: 
         """
         Question answering with the bot
         """

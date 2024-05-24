@@ -1,12 +1,9 @@
 
-from langchain.schema import BaseRetriever, Document
+from langchain.schema import BaseRetriever
 from langchain_community.vectorstores.chroma import Chroma
 from langchain.retrievers import ContextualCompressionRetriever
 from langchain.retrievers.document_compressors import EmbeddingsFilter
 from langchain_openai import OpenAIEmbeddings
-from .embedd import Embedder
-from langchain.retrievers import EnsembleRetriever
-from langchain_core.runnables import ConfigurableField
 from langchain.retrievers.self_query.base import SelfQueryRetriever
 from langchain_openai import ChatOpenAI
 from langchain.retrievers import ParentDocumentRetriever

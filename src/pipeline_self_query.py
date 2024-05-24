@@ -10,21 +10,21 @@ from components.transformer import Transformer
 from components.chroma_ops import ChromaOps
 from components.embedd import Embedder
 from langchain.chains.query_constructor.schema import AttributeInfo
+from langchain.schema import BaseRetriever
 from langchain_openai import ChatOpenAI
-from components.retrieve import Retriever, ParentDocumentRetriever, SelfQueryRetriever
+from components.retrieve import Retriever
 from components.memory import ChatMemory
 from langchain.docstore.document import Document
 from components.chain import Chainer
-from langchain.memory import ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory
+from langchain.memory.chat_memory import BaseChatMemory
 from chromadb.api.models.Collection import Collection
-from chromadb.api.client import Client
-from langchain.chains.conversational_retrieval.base import ConversationalRetrievalChain
+from langchain.chains.base import Chain
 import os
 import uuid
 import openai
 from dotenv import load_dotenv
 from langchain.chains.base import Chain
-from typing import List, Tuple, Optional, Union, Dict, Any
+from typing import List, Tuple, Dict, Any
 # load env vars
 load_dotenv()
 
@@ -239,7 +239,7 @@ class SelfQueryPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_initialize_self_query_retriever(self, vec_ops: ChromaOps, collection_name: str, document_content_description: str, metadata_field_info: List[AttributeInfo]) -> Union[Retriever, ParentDocumentRetriever, SelfQueryRetriever]:
+    def __pipeline_initialize_self_query_retriever(self, vec_ops: ChromaOps, collection_name: str, document_content_description: str, metadata_field_info: List[AttributeInfo]) -> BaseRetriever:
         """
         Initialize the Self Query Retriever
         """
@@ -288,7 +288,7 @@ class SelfQueryPipeline:
         except Exception as e:
             raise e
 
-    def __pipeline_setup_LLM(self, rtrv_instance: Union[Retriever, ParentDocumentRetriever, SelfQueryRetriever]) -> Tuple[Union[ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory], ConversationalRetrievalChain]:
+    def __pipeline_setup_LLM(self, rtrv_instance: BaseRetriever) -> Tuple[BaseChatMemory, Chain]:
         """
         Setup LLM and QA Chain
         """
@@ -314,7 +314,7 @@ class SelfQueryPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_qa_cycle(self, MEMORY: Union[ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory], conv_chain: Chain) -> None: 
+    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain) -> None: 
         """
         Question answering with the bot
         """

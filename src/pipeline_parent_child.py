@@ -6,25 +6,21 @@ sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
 from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
-from components.transformer import Transformer
 from components.chroma_ops import ChromaOps
 from components.embedd import Embedder
 from langchain_openai import ChatOpenAI
-from components.retrieve import Retriever, ParentDocumentRetriever, SelfQueryRetriever
+from langchain.schema import BaseRetriever
+from components.retrieve import Retriever
 from langchain.storage import InMemoryStore
 from components.memory import ChatMemory
 from langchain.docstore.document import Document
 from components.chain import Chainer
-from langchain.memory import ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory
+from langchain.memory.chat_memory import BaseChatMemory
 from chromadb.api.models.Collection import Collection
-from chromadb.api.client import Client
 from langchain.chains.base import Chain
-from langchain.chains.conversational_retrieval.base import ConversationalRetrievalChain
 import os
-import uuid
-import openai
 from dotenv import load_dotenv
-from typing import List, Tuple, Optional, Union
+from typing import List, Tuple
 # load env vars
 load_dotenv()
 
@@ -115,7 +111,7 @@ class ParentChildPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_initialize_parent_child_retriever(self, vec_ops: ChromaOps, collection_name: str) -> Union[Retriever, ParentDocumentRetriever, SelfQueryRetriever]:
+    def __pipeline_initialize_parent_child_retriever(self, vec_ops: ChromaOps, collection_name: str) -> BaseRetriever:
         """
         Initialize the Parent Child Retriever
         """
@@ -128,7 +124,7 @@ class ParentChildPipeline:
             raise e
         
     
-    def __pipeline_create_embedding_in_collection(self, docs: List[Document], rtrv_instance: Union[Retriever, ParentDocumentRetriever, SelfQueryRetriever]) -> None:
+    def __pipeline_create_embedding_in_collection(self, docs: List[Document], rtrv_instance: BaseRetriever) -> None:
         """
         Creates Embedding using OpenAI
         """
@@ -148,7 +144,7 @@ class ParentChildPipeline:
         except Exception as e:
             raise e
 
-    def __pipeline_setup_LLM(self, rtrv_instance: Union[Retriever, ParentDocumentRetriever, SelfQueryRetriever]) -> Tuple[Union[ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory], ConversationalRetrievalChain]:
+    def __pipeline_setup_LLM(self, rtrv_instance: BaseRetriever) -> Tuple[BaseChatMemory, Chain]:
         """
         Setup LLM and QA Chain
         """
@@ -174,7 +170,7 @@ class ParentChildPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_qa_cycle(self, MEMORY: Union[ConversationBufferMemory, ConversationBufferWindowMemory, ConversationSummaryMemory, ConversationSummaryBufferMemory], conv_chain: Chain) -> None: 
+    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain) -> None: 
         """
         Question answering with the bot
         """
