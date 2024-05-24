@@ -144,8 +144,12 @@ class MainPipeline:
             files = chunked_files[0]
             iso_collection.add(ids=[str(uuid.uuid4()) for _ in range(len(files))], documents=files)
         except openai._exceptions.RateLimitError as RateLimitError:
-            if RateLimitError.code=="insufficient_quota":
-                print("\033[31m"+"Cannot generate embeddings : insufficient_quota"+"\033[0m")
+            if RateLimitError.code == "insufficient_quota":
+                print("\033[31m" + "Cannot generate embeddings: insufficient_quota" + "\033[0m")
+        except openai.error.InvalidRequestError as e:
+            print(f"Invalid request error: {e}")
+        except openai.error.OpenAIError as e:
+            print(f"OpenAI API error: {e}")
     
     def __pipeline_check_embeddings(self, iso_collection: Collection) -> None:
         """
@@ -153,7 +157,6 @@ class MainPipeline:
         """
         try:
             retrieved_embeds = iso_collection.peek(limit=100000)
-            print(len(retrieved_embeds['embeddings']), len(retrieved_embeds['embeddings'][0]))
             return len(retrieved_embeds["embeddings"])
         except Exception as e:
             raise e

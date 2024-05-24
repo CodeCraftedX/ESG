@@ -1,8 +1,10 @@
 import chromadb
 import chromadb.utils.embedding_functions as embedding_functions
 from .embedd import Embedder
+from chromadb.api.models.Collection import Collection
 import os
 from dotenv import load_dotenv
+from typing import Union
 
 # Direct to pysqlite3 for chroma compliance
 __import__('pysqlite3')
@@ -101,22 +103,27 @@ class ChromaOps:
     def get_collection(
             self,
             collection_name : str,
-            embedding_function,
+            embedding_function = None,
             metadata = None
-        ):
+        ) -> Union[Collection, bool]:
         """
-        Returns the collection with the name passed into collection_name
+        Returns the collection with the name passed into collection_name or return false if it doesn't exists
         
         params:
             collection_name : name of the collection
             embedding_function : Defaults to OpenAI embedding function from utils of Chroma DB.
         """
-        client = self.chroma_client()
-        client.get_collection(
-            name=collection_name,
-            embedding_function=embedding_function
-        )
-
+        try:
+            client = self.chroma_client()
+            collection = client.get_collection(
+                name=collection_name,
+                embedding_function=embedding_function
+            )
+            return collection
+    
+        except Exception as e:
+            return False
+        
 
     def delete_collection(self, collection_name : str) -> None:
         """

@@ -27,3 +27,15 @@
 
 docker run -d -p 5433:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postgres --name postgres16 -t postgres:16.0
 docker run -p 8000:8000 --network=bridge --name chroma-db -e ALLOW_RESET=True chromadb/chroma
+
+CREATE TABLE information (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    status VARCHAR(20)
+);
+
+INSERT INTO information (name, status) VALUES
+('ESG_2015_education.pdf', 'LOADED'),
+('ISO-22000_food.pdf', 'LOADED'),
+('ISO-13485_mdeical_devices .pdf', 'LOADED'),
+('iso-37001_anti_bribery.pdf', 'LOADED');

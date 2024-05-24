@@ -59,7 +59,7 @@ class Transformer:
             encoding_name='cl100k_base',
             chunk_size=chunk_size,
             chunk_overlap=chunk_overlap,
-            disallowed_special="all"
+            disallowed_special="all",
         )
 
         return text_splitter.split_text(text=text)

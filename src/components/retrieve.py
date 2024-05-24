@@ -78,7 +78,7 @@ class Retriever:
             vectorstore=vectorstore,
             enable_limit=True, # limit the fetch of the documents upto k docs
             document_contents=document_content_description,
-            metadata_field_info=metadata_field_info,
+            metadata_field_info=metadata_field_info
         )
 
     @staticmethod
@@ -99,15 +99,6 @@ class Retriever:
             embedding_function=embeddings
         )
         
-        chroma_retriever = vectorstore.as_retriever(
-            search_type="mmr",
-            search_kwargs={
-                "k": 7,
-                "lambda_mult": 0.4,
-                "include_metadata": True
-            }
-        )
-        
         # This text splitter is used to create the parent documents
         # This will convert the very large documents into multiple sub parents 
         # with upto 2000 words
@@ -121,5 +112,5 @@ class Retriever:
             vectorstore=vectorstore,
             docstore=store,
             child_splitter=child_splitter,
-            parent_splitter=parent_splitter
+            parent_splitter=parent_splitter,
         )

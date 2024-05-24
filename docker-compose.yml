@@ -27,18 +27,17 @@ services:
     networks:
       - esg-network
 
-  pgadmin:
-    image: dpage/pgadmin4
+  adminer:
+    image: adminer
     ports:
-      - ${PGADMIN_PORT}:80
-    env_file:
-      - .env
+      - ${ADMINER_PORT}:8080
+    restart: always
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
     depends_on:
       - postgres
     networks:
       - esg-network
-    volumes:
-      - ./pgadmin-data/:/var/lib/pgadmin/
 
 networks:
   esg-network:

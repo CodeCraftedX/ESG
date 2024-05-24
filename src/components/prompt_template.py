@@ -28,6 +28,15 @@ class PromptTemplates:
         return template.format(question=question, context=context)
 
     @staticmethod
+    def chat_history(cls, question: str, chat_history: str) -> str:
+        """
+        Combine the chat history and follow up question into a standalone question. Chat History: {chat_history}"
+        Follow up question: {question}
+        """
+        template = PromptTemplate(cls.chat_history.__doc__)
+        return template.format(question=question, chat_history=chat_history)
+    
+    @staticmethod
     def query_generation_prompt(cls, question: str, k: int = 4) -> str:
         """
         You are a helpful assistant that generates multiple search queries based on a single input query.

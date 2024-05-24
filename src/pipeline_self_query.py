@@ -196,25 +196,27 @@ class SelfQueryPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_files_chunking_splitting(self, all_loaded_files: List[Document]) -> List[List[str]]:
+    def __pipeline_files_chunking_splitting(self, all_loaded_files: List[Document]) -> Tuple[List[List[str]], List[List[dict]]]:
         """
         Do the chunking and splitting of the files
         """
         try:
             chunker = Transformer()
             chunked_files = []
+            chunked_metadata = []
             for file in all_loaded_files:
                 file_chunked_contents = []
-                for page in file: # extract each page contents from the loaded file of langchain type: Documents; chunk it
+                file_chunked_metadata = []
+                for page in file:  # Extract each page's contents from the loaded file of langchain type: Document
                     content = page.page_content
-                    chunked_content = chunker.recursive_char_text_chunker_tiktoken(text=content, chunk_size = 100, chunk_overlap= 0)
-                    file_chunked_contents.append(chunked_content)
-                # file_chunked_contents is list of list. Flattening it.
-                file_chunked_contents = [chunk for page in file_chunked_contents for chunk in page]
+                    metadata = page.metadata
+                    chunked_content = chunker.recursive_char_text_chunker_tiktoken(text=content, chunk_size=100, chunk_overlap=0)
+                    file_chunked_contents.extend(chunked_content)
+                    # Replicate metadata for each chunk
+                    file_chunked_metadata.extend([metadata] * len(chunked_content))
                 chunked_files.append(file_chunked_contents)
-                break
-            print(f"Total chunked files are: {len(chunked_files)}\n")
-            return chunked_files
+                chunked_metadata.append(file_chunked_metadata)
+            return (chunked_files, chunked_metadata)
         except Exception as e:
             raise e
     
@@ -249,25 +251,31 @@ class SelfQueryPipeline:
             raise e
         
     
-    def __pipeline_create_embedding_in_collection(self, chunked_files: List[List[str]], iso_collection: Collection) -> None:
+    def __pipeline_create_embedding_in_collection(self, chunked_files: List[List[str]], chunked_metadata: List[List[dict]], iso_collection: Collection) -> None:
         """
         Creates Embedding using OpenAI
         """
-        try:
-            # TODO: Can change to take all files
-            files = chunked_files[0]
-            iso_collection.add(ids=[str(uuid.uuid4()) for _ in range(len(files))], documents=files)
-        except openai._exceptions.RateLimitError as RateLimitError:
-            if RateLimitError.code=="insufficient_quota":
-                print("\033[31m"+"Cannot generate embeddings : insufficient_quota"+"\033[0m")
-    
+        for doc_texts, doc_metadata in zip(chunked_files, chunked_metadata):
+            try:
+                iso_collection.add(
+                    ids=[str(uuid.uuid4()) for _ in range(len(doc_texts))],
+                    documents=doc_texts,
+                    metadatas=doc_metadata
+                )
+            except openai._exceptions.RateLimitError as RateLimitError:
+                if RateLimitError.code == "insufficient_quota":
+                    print("\033[31m" + "Cannot generate embeddings: insufficient_quota" + "\033[0m")
+            except openai.error.InvalidRequestError as e:
+                print(f"Invalid request error: {e}")
+            except openai.error.OpenAIError as e:
+                print(f"OpenAI API error: {e}")
+        
     def __pipeline_check_embeddings(self, iso_collection: Collection) -> None:
         """
         Checks if the embeddings are retrieved
         """
         try:
             retrieved_embeds = iso_collection.peek(limit=100000)
-            print(len(retrieved_embeds['embeddings']), len(retrieved_embeds['embeddings'][0]))
             return len(retrieved_embeds["embeddings"])
         except Exception as e:
             raise e
@@ -341,7 +349,7 @@ class SelfQueryPipeline:
         
         all_loaded_files = self.__pipeline_load_documents(all_files_in_database)
         print(type(all_loaded_files), type(all_loaded_files[0]))
-        chunked_files = self.__pipeline_files_chunking_splitting(all_loaded_files)
+        chunked_files, chunked_metadata = self.__pipeline_files_chunking_splitting(all_loaded_files)
 
         collection_name = 'iso-standards'
         vec_ops, iso_collection = self.__pipeline_chroma_initialize_collection(collection_name)
@@ -350,7 +358,7 @@ class SelfQueryPipeline:
         
         len_embds = self.__pipeline_check_embeddings(iso_collection)
         if len_embds == 0:
-            self.__pipeline_create_embedding_in_collection(chunked_files, iso_collection)
+            self.__pipeline_create_embedding_in_collection(chunked_files, chunked_metadata, iso_collection)
         
         MEMORY, conv_chain = self.__pipeline_setup_LLM(rtrv_instance)
         self.__pipeline_qa_cycle(MEMORY, conv_chain)

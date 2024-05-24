@@ -133,6 +133,7 @@ class ParentChildPipeline:
         Creates Embedding using OpenAI
         """
         try:
+            print(docs[:2])
             rtrv_instance.add_documents(docs)
         except Exception as e:
             raise e
@@ -143,7 +144,6 @@ class ParentChildPipeline:
         """
         try:
             retrieved_embeds = iso_collection.peek(limit=100000)
-            print(len(retrieved_embeds['embeddings']), len(retrieved_embeds['embeddings'][0]))
             return len(retrieved_embeds["embeddings"])
         except Exception as e:
             raise e
@@ -217,7 +217,7 @@ class ParentChildPipeline:
         
         all_loaded_files = self.__pipeline_load_documents(all_files_in_database)
 
-        collection_name = 'iso-standards'
+        collection_name = 'iso-standards-parent-child'
         vec_ops, iso_collection = self.__pipeline_chroma_initialize_collection(collection_name)
 
         rtrv_instance = self.__pipeline_initialize_parent_child_retriever(vec_ops, collection_name)
