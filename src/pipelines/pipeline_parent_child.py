@@ -7,6 +7,7 @@ from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
 from components.chroma_ops import ChromaOps
+from langfuse.callback import CallbackHandler
 from components.embedder import Embedder
 from langchain_openai import ChatOpenAI
 from langchain.schema import BaseRetriever
@@ -17,10 +18,11 @@ from langchain.docstore.document import Document
 from components.chain import Chainer
 from langchain.memory.chat_memory import BaseChatMemory
 from chromadb.api.models.Collection import Collection
+import httpx
 from langchain.chains.base import Chain
 import os
 from dotenv import load_dotenv
-from typing import List, Tuple
+from typing import List, Tuple, Union
 # load env vars
 load_dotenv()
 
@@ -118,19 +120,19 @@ class ParentChildPipeline:
         try:
             chroma_client = vec_ops.chroma_client()
             store = InMemoryStore()
-            rtrv_instance = Retriever.parent_child_retriever(Retriever, chroma_client=chroma_client, collection_name=collection_name, store=store)
-            return rtrv_instance
+            retriever_instance = Retriever.parent_child_retriever(Retriever, chroma_client=chroma_client, collection_name=collection_name, store=store)
+            return retriever_instance
         except Exception as e:
             raise e
         
     
-    def __pipeline_create_embedding_in_collection(self, docs: List[Document], rtrv_instance: BaseRetriever) -> None:
+    def __pipeline_create_embedding_in_collection(self, docs: List[Document], retriever_instance: BaseRetriever) -> None:
         """
         Creates Embedding using OpenAI
         """
         try:
             print(docs[:2])
-            rtrv_instance.add_documents(docs)
+            retriever_instance.add_documents(docs)
         except Exception as e:
             raise e
     
@@ -144,7 +146,7 @@ class ParentChildPipeline:
         except Exception as e:
             raise e
 
-    def __pipeline_setup_LLM(self, rtrv_instance: BaseRetriever) -> Tuple[BaseChatMemory, Chain]:
+    def __pipeline_setup_LLM(self, retriever_instance: BaseRetriever) -> Tuple[BaseChatMemory, Chain]:
         """
         Setup LLM and QA Chain
         """
@@ -153,7 +155,7 @@ class ParentChildPipeline:
             LLM = ChatOpenAI(model_name="gpt-3.5-turbo-0125", temperature=0, streaming=False)
 
             # Retriever : BaseRetrieval with compression
-            retriever_obj = rtrv_instance 
+            retriever_obj = retriever_instance 
 
             # Memory : ConversationBufferMemory
             mem_instance = ChatMemory()
@@ -170,7 +172,7 @@ class ParentChildPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain) -> None: 
+    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain, langfuse_handler: Union[None, CallbackHandler] = None) -> None: 
         """
         Question answering with the bot
         """
@@ -185,13 +187,22 @@ class ParentChildPipeline:
             }
 
             # lang_response = moderated_conv_chain.run(params)
-            lang_response = conv_chain.invoke(params)
-            print("LLM Response: ", lang_response)
+            if langfuse_handler is None:
+                lang_response = conv_chain.invoke(params)
+            else:
+                lang_response = conv_chain.invoke(params, config={"callbacks": [langfuse_handler]})
             
+            print("LLM Response: ", lang_response)
+        
+        except httpx.UnsupportedProtocol as mapped_exc:
+            # Handle the specific exception
+            print("Couldn't send trace back to LangFuse. Caught UnsupportedProtocol exception:")
+            pass
+        
         except Exception as e:
             raise e
     
-    def main_pipeline(self):
+    def main_pipeline(self, langfuse_handler: Union[None, CallbackHandler] = None):
         """
         Main Pipeline
         """
@@ -206,16 +217,12 @@ class ParentChildPipeline:
         collection_name = 'iso-standards-parent-child'
         vec_ops, iso_collection = self.__pipeline_chroma_initialize_collection(collection_name)
 
-        rtrv_instance = self.__pipeline_initialize_parent_child_retriever(vec_ops, collection_name)
+        retriever_instance = self.__pipeline_initialize_parent_child_retriever(vec_ops, collection_name)
         
         len_embeddings = self.__pipeline_check_embeddings(iso_collection)
         if len_embeddings == 0:
             docs = [doc for docs in all_loaded_files for doc in docs]
-            self.__pipeline_create_embedding_in_collection(docs, rtrv_instance)
+            self.__pipeline_create_embedding_in_collection(docs, retriever_instance)
         
-        MEMORY, conv_chain = self.__pipeline_setup_LLM(rtrv_instance)
-        self.__pipeline_qa_cycle(MEMORY, conv_chain)
-
-if __name__ == "__main__":
-    mp = ParentChildPipeline()
-    mp.main_pipeline()
+        MEMORY, conv_chain = self.__pipeline_setup_LLM(retriever_instance)
+        self.__pipeline_qa_cycle(MEMORY, conv_chain, langfuse_handler)

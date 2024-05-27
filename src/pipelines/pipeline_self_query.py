@@ -13,6 +13,7 @@ from langchain.chains.query_constructor.schema import AttributeInfo
 from langchain.schema import BaseRetriever
 from langchain_openai import ChatOpenAI
 from components.retrieve import Retriever
+from langfuse.callback import CallbackHandler
 from components.memory import ChatMemory
 from langchain.docstore.document import Document
 from components.chain import Chainer
@@ -20,11 +21,14 @@ from langchain.memory.chat_memory import BaseChatMemory
 from chromadb.api.models.Collection import Collection
 from langchain.chains.base import Chain
 import os
+import httpx
 import uuid
 import openai
 from dotenv import load_dotenv
 from langchain.chains.base import Chain
-from typing import List, Tuple, Dict, Any
+from typing import List, Tuple, Dict, Any, Union
+
+
 # load env vars
 load_dotenv()
 
@@ -245,8 +249,8 @@ class SelfQueryPipeline:
         """
         try:
             chroma_client = vec_ops.chroma_client()
-            rtrv_instance = Retriever.self_query_retriever(Retriever, chroma_client=chroma_client, collection_name=collection_name, document_content_description=document_content_description, metadata_field_info=metadata_field_info)
-            return rtrv_instance
+            retriever_instance = Retriever.self_query_retriever(Retriever, chroma_client=chroma_client, collection_name=collection_name, document_content_description=document_content_description, metadata_field_info=metadata_field_info)
+            return retriever_instance
         except Exception as e:
             raise e
         
@@ -288,7 +292,7 @@ class SelfQueryPipeline:
         except Exception as e:
             raise e
 
-    def __pipeline_setup_LLM(self, rtrv_instance: BaseRetriever) -> Tuple[BaseChatMemory, Chain]:
+    def __pipeline_setup_LLM(self, retriever_instance: BaseRetriever) -> Tuple[BaseChatMemory, Chain]:
         """
         Setup LLM and QA Chain
         """
@@ -297,7 +301,7 @@ class SelfQueryPipeline:
             LLM = ChatOpenAI(model_name="gpt-3.5-turbo-0125", temperature=0, streaming=False)
 
             # Retriever : BaseRetrieval with compression
-            retriever_obj = rtrv_instance 
+            retriever_obj = retriever_instance 
 
             # Memory : ConversationBufferMemory
             mem_instance = ChatMemory()
@@ -314,7 +318,7 @@ class SelfQueryPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain) -> None: 
+    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain, langfuse_handler: Union[None, CallbackHandler] = None) -> None: 
         """
         Question answering with the bot
         """
@@ -329,13 +333,22 @@ class SelfQueryPipeline:
             }
 
             # lang_response = moderated_conv_chain.run(params)
-            lang_response = conv_chain.invoke(params)
+            if langfuse_handler is None:
+                lang_response = conv_chain.invoke(params)
+            else:
+                lang_response = conv_chain.invoke(params, config={"callbacks": [langfuse_handler]})
+            
             print("LLM Response: ", lang_response)
+        
+        except httpx.UnsupportedProtocol as mapped_exc:
+            # Handle the specific exception
+            print("Couldn't send trace back to LangFuse. Caught UnsupportedProtocol exception:")
+            pass
         
         except Exception as e:
             raise e
     
-    def main_pipeline(self):
+    def main_pipeline(self, langfuse_handler: Union[None, CallbackHandler] = None):
         """
         Main Pipeline
         """
@@ -352,14 +365,14 @@ class SelfQueryPipeline:
         collection_name = 'iso-standards'
         vec_ops, iso_collection = self.__pipeline_chroma_initialize_collection(collection_name)
 
-        rtrv_instance = self.__pipeline_initialize_self_query_retriever(vec_ops, collection_name, document_content_description, metadata_field_info)
+        retriever_instance = self.__pipeline_initialize_self_query_retriever(vec_ops, collection_name, document_content_description, metadata_field_info)
         
         len_embeddings = self.__pipeline_check_embeddings(iso_collection)
         if len_embeddings == 0:
             self.__pipeline_create_embedding_in_collection(chunked_files, chunked_metadata, iso_collection)
         
-        MEMORY, conv_chain = self.__pipeline_setup_LLM(rtrv_instance)
-        self.__pipeline_qa_cycle(MEMORY, conv_chain)
+        MEMORY, conv_chain = self.__pipeline_setup_LLM(retriever_instance)
+        self.__pipeline_qa_cycle(MEMORY, conv_chain, langfuse_handler)
 
 if __name__ == "__main__":
     mp = SelfQueryPipeline()

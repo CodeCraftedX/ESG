@@ -1,17 +1,31 @@
 {
     "cSpell.words": [
+        "Adminer",
         "Beena",
         "chromadb",
         "chunker",
         "docstore",
         "dotenv",
+        "EHEA",
         "Embedder",
         "hnsw",
+        "httpx",
         "huggingface",
         "langchain",
+        "langfuse",
         "llms",
         "openai",
+        "psql",
+        "pydantic",
         "pysqlite",
-        "tiktoken"
+        "pytest",
+        "tiktoken",
+        "VARCHAR",
+        "vectorizer",
+        "vectorstore",
+        "vectorstores"
+    ],
+    "python.analysis.extraPaths": [
+        "./src/components"
     ]
 }

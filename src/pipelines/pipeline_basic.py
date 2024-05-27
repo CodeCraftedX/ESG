@@ -10,20 +10,21 @@ from components.file_reader import get_files
 from components.transformer import Transformer
 from components.chroma_ops import ChromaOps
 from components.embedder import Embedder
+from langfuse.callback import CallbackHandler
 from langchain_openai import ChatOpenAI
 from components.retrieve import Retriever
 from components.memory import ChatMemory
 from langchain.docstore.document import Document
 from components.chain import Chainer
-
+from components.langfuse import langfuse_handler
 from langchain.chains.base import Chain
-
 from chromadb.api.models.Collection import Collection
 import os
 import uuid
+import httpx
 import openai
 from dotenv import load_dotenv
-from typing import List, Tuple
+from typing import List, Tuple, Union
 # load env vars
 load_dotenv()
 
@@ -196,7 +197,7 @@ class MainPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain) -> None: 
+    def __pipeline_qa_cycle(self, MEMORY: BaseChatMemory, conv_chain: Chain, langfuse_handler: Union[None, CallbackHandler] = None) -> None: 
         """
         Question answering with the bot
         """
@@ -211,13 +212,21 @@ class MainPipeline:
             }
 
             # lang_response = moderated_conv_chain.run(params)
-            lang_response = conv_chain.invoke(params)
-            print("LLM Response: ", lang_response)
+            if langfuse_handler is None:
+                lang_response = conv_chain.invoke(params)
+            else:
+                lang_response = conv_chain.invoke(params, config={"callbacks": [langfuse_handler]})
             
+            print("LLM Response: ", lang_response)
+        
+        except httpx.UnsupportedProtocol as mapped_exc:
+            # Handle the specific exception
+            print("Couldn't send trace back to LangFuse. Caught UnsupportedProtocol exception:")
+            pass
         except Exception as e:
             raise e
     
-    def main_pipeline(self):
+    def main_pipeline(self, langfuse_handler: Union[None, CallbackHandler] = None):
         """
         Main Pipeline
         """
@@ -238,8 +247,4 @@ class MainPipeline:
             self.__pipeline_create_embedding_in_collection(chunked_files, iso_collection)
         
         MEMORY, conv_chain = self.__pipeline_setup_LLM(vec_ops, collection_name)
-        self.__pipeline_qa_cycle(MEMORY, conv_chain)
-
-if __name__ == "__main__":
-    mp = MainPipeline()
-    mp.main_pipeline()
+        self.__pipeline_qa_cycle(MEMORY, conv_chain, langfuse_handler)

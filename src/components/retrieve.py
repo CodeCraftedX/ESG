@@ -9,7 +9,7 @@ from langchain_openai import ChatOpenAI
 from langchain.retrievers import ParentDocumentRetriever
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain.chains.query_constructor.schema import AttributeInfo
-from typing import List
+from typing import List, Sequence
 import chromadb
 
 class Retriever:
@@ -84,6 +84,7 @@ class Retriever:
         store,
         chroma_client: chromadb.Client,
         collection_name: str,
+        child_metadata_fields: Sequence[str],
         embeddings = OpenAIEmbeddings(),
     ) -> BaseRetriever:
         """
@@ -99,8 +100,8 @@ class Retriever:
         # This text splitter is used to create the parent documents
         # This will convert the very large documents into multiple sub parents 
         # with upto 2000 words
-        parent_splitter = RecursiveCharacterTextSplitter(chunk_size=2000)
-        child_splitter = RecursiveCharacterTextSplitter(chunk_size=400)
+        parent_splitter = RecursiveCharacterTextSplitter(chunk_size=25000)
+        child_splitter = RecursiveCharacterTextSplitter(chunk_size=5000)
 
         # The storage layer for the parent documents
         store = store
@@ -110,4 +111,5 @@ class Retriever:
             docstore=store,
             child_splitter=child_splitter,
             parent_splitter=parent_splitter,
+            child_metadata_fields=child_metadata_fields
         )
