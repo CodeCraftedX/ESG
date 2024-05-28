@@ -1,18 +1,18 @@
 import os
 from langfuse.callback import CallbackHandler
 
-class __LangFuseSingleton:
+class LangFuseSingleton:
     _instance = None
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(__LangFuseSingleton, cls).__new__(cls)
+            cls._instance = super(LangFuseSingleton, cls).__new__(cls)
 
-            secret_key = os.getenv('LANGFUSE_SECRET_KEY')
-            public_key = os.getenv('LANGFUSE_PUBLIC_KEY')
+            secret_key = os.environ.get('LANGFUSE_SECRET_KEY')
+            public_key = os.environ.get('LANGFUSE_PUBLIC_KEY')
+            host = os.environ.get('LANGFUSE_HOST')  
             # Default to EU region if not specified. Also EU servers are by default for playground. 
             # This service for playground is not yet extended to US servers.
-            host = os.getenv('LANGFUSE_HOST', 'https://cloud.langfuse.com')  
 
             if not secret_key or not public_key:
                 raise ValueError("Environment variables LANGFUSE_SECRET_KEY and LANGFUSE_PUBLIC_KEY must be set")
@@ -29,6 +29,6 @@ class __LangFuseSingleton:
 
 # # Usage example
 # Setting this as private variable
-__langfuse_singleton = __LangFuseSingleton()
+__langfuse_singleton = LangFuseSingleton()
 langfuse_handler = __langfuse_singleton.get_handler()
 

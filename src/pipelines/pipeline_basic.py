@@ -4,29 +4,178 @@ import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
 sys.path.append("..")
 from components.loader import DataLoader
-from langchain.memory.chat_memory import BaseChatMemory
 from components.database_ops import DBOps
 from components.file_reader import get_files
 from components.transformer import Transformer
 from components.chroma_ops import ChromaOps
 from components.embedder import Embedder
-from langfuse.callback import CallbackHandler
-from langchain_openai import ChatOpenAI
 from components.retrieve import Retriever
 from components.memory import ChatMemory
+from components.semantic_guardrails import route_layer
+from components.metadata import Metadata
+
+from langchain.chains.query_constructor.schema import AttributeInfo
+from langchain.memory.chat_memory import BaseChatMemory
+from langfuse.callback import CallbackHandler
+from langchain_openai import ChatOpenAI
 from langchain.docstore.document import Document
 from components.chain import Chainer
-from components.langfuse import langfuse_handler
 from langchain.chains.base import Chain
-from chromadb.api.models.Collection import Collection
+
+import json
 import os
 import uuid
 import httpx
 import openai
+
 from dotenv import load_dotenv
-from typing import List, Tuple, Union
+from typing import List, Tuple, Union, Any, Dict
+from chromadb.api.models.Collection import Collection
 # load env vars
 load_dotenv()
+
+
+metadata_field_info = [
+    AttributeInfo(
+        name="source",
+        description="Source path of the PDF file",
+        type="string",
+    ),
+    AttributeInfo(
+        name="file_path",
+        description="File path of the PDF file",
+        type="string",
+    ),
+    AttributeInfo(
+        name="page",
+        description="Current page number in the PDF",
+        type="integer",
+    ),
+    AttributeInfo(
+        name="total_pages",
+        description="Total number of pages in the PDF",
+        type="integer",
+    ),
+    AttributeInfo(
+        name="format",
+        description="PDF format version",
+        type="string",
+    ),
+    AttributeInfo(
+        name="title",
+        description="Title of the PDF document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="author",
+        description="Author of the PDF document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="subject",
+        description="Subject of the PDF document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="keywords",
+        description="Keywords associated with the PDF document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="creator",
+        description="Creator software of the PDF document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="producer",
+        description="Producer software of the PDF document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="creationDate",
+        description="Date when the PDF file was created",
+        type="string",
+    ),
+    AttributeInfo(
+        name="modDate",
+        description="Date when the file is modified",
+        type="string",
+    ),
+    AttributeInfo(
+        name="trapped",
+        description="Trapping status of the PDF document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="standard_number",
+        description="The number of the standard document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="standard_title",
+        description="The title of the standard document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="publication_date",
+        description="The publication date of the standard document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="standard_abstract",
+        description="The abstract of the standard document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="standard_edition",
+        description="The edition of the standard document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="standard_reference_number",
+        description="The reference number of the standard document",
+        type="string",
+    ),
+    AttributeInfo(
+        name="sections",
+        description="A sequence of sections in the document for the particular chunk. Optional because chunk could contain the front page, last page, author information, etc., which do not have any sections. Basically introductory pages.",
+        type="Optional[Sequence[string]]",
+    ),
+    AttributeInfo(
+        name="sections_title",
+        description="A sequence of titles for the sections for the particular chunk. Optional because chunk could be introductory pages.",
+        type="Optional[Sequence[string]]",
+    ),
+    AttributeInfo(
+        name="sub_sections",
+        description="A sequence of subsections in the document for the particular chunk. Optional because chunk could be introductory pages.",
+        type="Optional[Sequence[string]]",
+    ),
+    AttributeInfo(
+        name="sub_sections_title",
+        description="A sequence of titles for the subsections for the particular chunk. Optional because chunk could be introductory pages.",
+        type="Optional[Sequence[string]]",
+    ),
+    AttributeInfo(
+        name="related_standards",
+        description="A sequence of related standards which contains the standard number",
+        type="Optional[Sequence[string]]",
+    ),
+    AttributeInfo(
+        name="authorizing_body",
+        description="Authorizing body of the particular body",
+        type="Optional[Sequence[string]]",
+    ),
+    AttributeInfo(
+        name="revision_history",
+        description="List of revisions that a particular standard document has undergone",
+        type="Optional[Sequence[string]]",
+    ),
+]
+
+document_content_description = '''
+These document contains information about the Standards and Guidelines
+'''
 
 
 class MainPipeline:
@@ -35,7 +184,7 @@ class MainPipeline:
     - database population
     - retrieval chains for chat
     """
-    def __init__(self, docs_folder_path: str = 'media') -> None:
+    def __init__(self, docs_folder_path: str) -> None: # docs_folder_path is the media folder
         try:
             self.db_ops = DBOps()
             self.conn = self.db_ops.connection()
@@ -78,7 +227,7 @@ class MainPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_load_documents(self, all_files_in_database: List[str]) -> List[Document]:
+    def __pipeline_load_documents(self, all_files_in_database: List[str], metadata: Dict[str, Metadata] = None) -> List[Document]:
         """
         Load Documents given the list of path to the files
         """
@@ -87,9 +236,10 @@ class MainPipeline:
             all_loaded_files = []
             lc_pdf_loader = DataLoader()
             for _file in all_files_in_database:
-                parent = os.path.dirname(os.path.dirname(__file__))
-                media_path = os.path.join(parent, 'media', _file)
+                media_path = os.path.join(self.docs_folder_path, _file)
                 loaded = lc_pdf_loader.load_documents(media_path)
+                for load in loaded:
+                    load.metadata = load.metadata | metadata[media_path]
                 all_loaded_files.append(loaded)
 
             print("Num of loaded files: ",len(all_loaded_files))
@@ -97,25 +247,27 @@ class MainPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_files_chunking_splitting(self, all_loaded_files: List[Document]) -> List[List[str]]:
+    def __pipeline_files_chunking_splitting(self, all_loaded_files: List[Document]) -> Tuple[List[List[str]], List[List[dict]]]:
         """
         Do the chunking and splitting of the files
         """
         try:
             chunker = Transformer()
             chunked_files = []
+            chunked_metadata = []
             for file in all_loaded_files:
                 file_chunked_contents = []
-                for page in file: # extract each page contents from the loaded file of langchain type: Documents; chunk it
+                file_chunked_metadata = []
+                for page in file:  # Extract each page's contents from the loaded file of langchain type: Document
                     content = page.page_content
-                    chunked_content = chunker.recursive_char_text_chunker_tiktoken(text=content, chunk_size = 100, chunk_overlap= 0)
-                    file_chunked_contents.append(chunked_content)
-                # file_chunked_contents is list of list. Flattening it.
-                file_chunked_contents = [chunk for page in file_chunked_contents for chunk in page]
+                    metadata = page.metadata
+                    chunked_content = chunker.recursive_char_text_chunker_tiktoken(text=content, chunk_size=100, chunk_overlap=0)
+                    file_chunked_contents.extend(chunked_content)
+                    # Replicate metadata for each chunk
+                    file_chunked_metadata.extend([metadata] * len(chunked_content))
                 chunked_files.append(file_chunked_contents)
-                break
-            print(f"Total chunked files are: {len(chunked_files)}\n")
-            return chunked_files
+                chunked_metadata.append(file_chunked_metadata)
+            return (chunked_files, chunked_metadata)
         except Exception as e:
             raise e
     
@@ -137,28 +289,32 @@ class MainPipeline:
         except Exception as e:
             raise e
     
-    def __pipeline_create_embedding_in_collection(self, chunked_files: List[List[str]], iso_collection: Collection) -> None:
+    def __pipeline_create_embedding_in_collection(self, chunked_files: List[List[str]], chunked_metadata: List[List[dict]], iso_collection: Collection) -> None:
         """
         Creates Embedding using OpenAI
         """
-        try:
-            files = chunked_files
-            iso_collection.add(ids=[str(uuid.uuid4()) for _ in range(len(files))], documents=files)
-        except openai._exceptions.RateLimitError as RateLimitError:
-            if RateLimitError.code == "insufficient_quota":
-                print("\033[31m" + "Cannot generate embeddings: insufficient_quota" + "\033[0m")
-        except openai._exceptions.AuthenticationError as AuthenticationError:
-            if AuthenticationError.code=='invalid_api_key':
-                print("\033[31m"+"Invalid Key - The OpenI api key is invalid."+"\033[0m")
-                print(AuthenticationError.message)
-        except openai._exceptions.APIConnectionError as APIConnectionError:
-            print(APIConnectionError.message)
-        except openai._exceptions.APIError as APIError:
-            print(APIError.message)
-        except openai.error.InvalidRequestError as e:
-            print(f"Invalid request error: {e}")
-        except openai.error.OpenAIError as e:
-            print(f"OpenAI API error: {e}")
+        for doc_texts, doc_metadata in zip(chunked_files, chunked_metadata):
+            try:
+                iso_collection.add(
+                    ids=[str(uuid.uuid4()) for _ in range(len(doc_texts))],
+                    documents=doc_texts,
+                    metadatas=doc_metadata
+                )
+            except openai._exceptions.RateLimitError as RateLimitError:
+                if RateLimitError.code == "insufficient_quota":
+                    print("\033[31m" + "Cannot generate embeddings: insufficient_quota" + "\033[0m")
+            except openai._exceptions.AuthenticationError as AuthenticationError:
+                if AuthenticationError.code=='invalid_api_key':
+                    print("\033[31m"+"Invalid Key - The OpenI api key is invalid."+"\033[0m")
+                    print(AuthenticationError.message)
+            except openai._exceptions.APIConnectionError as APIConnectionError:
+                print(APIConnectionError.message)
+            except openai._exceptions.APIError as APIError:
+                print(APIError.message)
+            except openai.error.InvalidRequestError as e:
+                print(f"Invalid request error: {e}")
+            except openai.error.OpenAIError as e:
+                print(f"OpenAI API error: {e}")
     
     def __pipeline_check_embeddings(self, iso_collection: Collection) -> None:
         """
@@ -205,7 +361,12 @@ class MainPipeline:
         try:
             # QA Cycle
             user_query = "What is ESG?"
-
+            
+            conversation_type = self.__get_topic_from_query(user_query)
+            if conversation_type is not None:
+                print(f"Couldn't answer you about {conversation_type}")
+                return
+            
             params = {
                 "question": user_query,
                 "chat_history": MEMORY.chat_memory.messages,
@@ -226,25 +387,124 @@ class MainPipeline:
         except Exception as e:
             raise e
     
+    def __get_metadata_for_files(self, files: List[str], **kwargs: Any) -> Dict[str, Metadata]:
+        """
+        Return metadata for each file either taken from user input or provided through code (hardcoded) or passed json file for metadata for each file
+        
+        Usage:
+        
+            .. code-block:: python
+
+                hardcoded_metadata = {
+                    "file1.pdf": { # relative path
+                        "standard_title": "Example Standard",
+                        "publication_date": "2024-05-24",
+                        "standard_abstract": "This is an example abstract.",
+                        "standard_edition": "First Edition",
+                        "standard_reference_number": "REF123",
+                        "related_standards": ["ISO:14001", "ISO:9001"],
+                        "authorizing_body": "ISO",
+                        "revision_history": ["ISO:14001"]
+                        }
+                }
+                metadata_file = "metadata.json"
+                # Example metadata.json
+                '''
+                {
+                    "file2.pdf": { # relative path
+                        "standard_title": "Example Standard",
+                        "publication_date": "2024-05-24",
+                        "standard_abstract": "This is an example abstract.",
+                        "standard_edition": "First Edition",
+                        "standard_reference_number": "REF123",
+                        "related_standards": ["ISO:14001", "ISO:9001"],
+                        "authorizing_body": "ISO",
+                        "revision_history": ["ISO:14001"]
+                    }
+                }
+                '''
+                files = ["file1.pdf", "file2.pdf", "file3.pdf"]
+                metadata = self.__get_metadata_for_files(files, hardcoded_metadata=hardcoded_metadata, metadata_file=metadata_file)
+
+        """
+        metadata = {}
+
+        # Extract hardcoded metadata and metadata file from kwargs
+        hardcoded_metadata = kwargs.get('hardcoded_metadata', {})
+        metadata_file = kwargs.get('metadata_file', None)
+
+        # Load metadata from JSON file if provided
+        if metadata_file:
+            with open(metadata_file, 'r') as f:
+                file_metadata = json.load(f)
+                # Ensure that the metadata is correctly keyed by filenames
+                for file, data in file_metadata.items():
+                    metadata[file] = data
+
+        # Merge hardcoded metadata
+        for file, data in hardcoded_metadata.items():
+            if file in metadata:
+                metadata[file].update(data)
+            else:
+                metadata[file] = data
+
+        # Get metadata from user input if not already provided
+        for file in files:
+            if file not in metadata:
+                standard_number = input(f"Enter standard_number for {file}: ")
+                standard_title = input(f"Enter standard_title for {file}: ")
+                standard_abstract = input(f"Enter standard_abstract for {file}: ")
+                publication_date = input(f"Enter publication_date for {file}: ")
+                standard_edition = input(f"Enter standard_edition for {file}: ")
+                standard_reference_no = input(f"Enter standard_reference_no for {file}: ")
+                related_standards = input(f"Enter related_standards for {file} separated by space: ")
+                related_standards = list(map(str, related_standards.split()))
+                authorizing_body = input(f"Enter authorizing_body for {file}: ")
+                revision_history = input(f"Enter revision_history for {file} separated by space: ")
+                revision_history = list(map(str, revision_history.split()))
+                
+                metadata[file] = {"standard_number": standard_number, "standard_title": standard_title, 
+                                  "standard_abstract": standard_abstract, "publication_date": publication_date,
+                                  "standard_edition": standard_edition, "standard_reference_no": standard_reference_no,
+                                  "related_standards": related_standards, "authorizing_body": authorizing_body,
+                                  "revision_history": revision_history}
+                
+        return metadata
+    
+    def __get_topic_from_query(self, query: str) -> Union[None, str]:
+        return route_layer(query).name
+    
     def main_pipeline(self, langfuse_handler: Union[None, CallbackHandler] = None):
         """
         Main Pipeline
         """
-        files = get_files(file_dir=self.docs_folder_path)
+        files = get_files(file_dir=self.docs_folder_path) # ['../../media/ISO-22000_food.pdf', ...]
+        
+        metadata_file = os.path.dirname(__file__) + "/metadata.json"
+        metadata = self.__get_metadata_for_files(files, metadata_file=metadata_file)
+        print(metadata)
         self.__pipeline_load_docs_into_postgres(files)
         all_files_in_database = self.__pipeline_load_docs_from_postgres()
-        files_on_server = ['media/'+file for file in all_files_in_database]
+        files_on_server = [file for file in all_files_in_database]
         self.__pipeline_update_file_status_postgres(files_on_server)
         
-        all_loaded_files = self.__pipeline_load_documents(all_files_in_database)
-        chunked_files = self.__pipeline_files_chunking_splitting(all_loaded_files)
+        all_loaded_files = self.__pipeline_load_documents(all_files_in_database, metadata)
+        chunked_files, chunked_metadata = self.__pipeline_files_chunking_splitting(all_loaded_files)
+
         collection_name = 'iso-standards'
         
         vec_ops, iso_collection = self.__pipeline_chroma_initialize_collection(collection_name)
         
         len_embeddings = self.__pipeline_check_embeddings(iso_collection)
         if len_embeddings == 0:
-            self.__pipeline_create_embedding_in_collection(chunked_files, iso_collection)
-        
+            self.__pipeline_create_embedding_in_collection(chunked_files, chunked_metadata, iso_collection)
+                    
         MEMORY, conv_chain = self.__pipeline_setup_LLM(vec_ops, collection_name)
         self.__pipeline_qa_cycle(MEMORY, conv_chain, langfuse_handler)
+
+
+if __debug__:
+    parent = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+    media_path = os.path.join(parent, 'media')
+    mp = MainPipeline(docs_folder_path=media_path)
+    mp.main_pipeline()

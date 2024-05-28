@@ -1,12 +1,20 @@
+import os
 import pytest
+
+import sys
+sys.path.append("./src")
+
 from pipelines.pipeline_basic import MainPipeline
 from pipelines.pipeline_parent_child import ParentChildPipeline
 from pipelines.pipeline_self_query import SelfQueryPipeline
+
 from components.langfuse import langfuse_handler
 
 def test_main_pipeline():
     try:
-        mp = MainPipeline()
+        parent = os.path.dirname(os.path.dirname(__file__))
+        media_path = os.path.join(parent, 'media')
+        mp = MainPipeline(docs_folder_path=media_path)
         mp.main_pipeline()
     except Exception as e:
         print(e)
@@ -14,7 +22,9 @@ def test_main_pipeline():
 
 def test_parent_child_pipeline():
     try:
-        mp = ParentChildPipeline()
+        parent = os.path.dirname(os.path.dirname(__file__))
+        media_path = os.path.join(parent, 'media')
+        mp = ParentChildPipeline(docs_folder_path=media_path)
         mp.main_pipeline()
     except Exception as e:
         print(e)
@@ -22,7 +32,9 @@ def test_parent_child_pipeline():
 
 def test_self_query_pipeline():
     try:
-        mp = SelfQueryPipeline()
+        parent = os.path.dirname(os.path.dirname(__file__))
+        media_path = os.path.join(parent, 'media')
+        mp = SelfQueryPipeline(docs_folder_path=media_path)
         mp.main_pipeline()
     except Exception as e:
         print(e)
@@ -30,7 +42,9 @@ def test_self_query_pipeline():
 
 def test_main_pipeline_langfuse():
     try:
-        mp = MainPipeline()
+        parent = os.path.dirname(os.path.dirname(__file__))
+        media_path = os.path.join(parent, 'media')
+        mp = MainPipeline(docs_folder_path=media_path)
         mp.main_pipeline(langfuse_handler)
     except Exception as e:
         print(e)
@@ -38,7 +52,9 @@ def test_main_pipeline_langfuse():
 
 def test_parent_child_pipeline_langfuse():
     try:
-        mp = ParentChildPipeline()
+        parent = os.path.dirname(os.path.dirname(__file__))
+        media_path = os.path.join(parent, 'media')
+        mp = ParentChildPipeline(docs_folder_path=media_path)
         mp.main_pipeline(langfuse_handler)
     except Exception as e:
         print(e)
@@ -46,7 +62,9 @@ def test_parent_child_pipeline_langfuse():
 
 def test_self_query_pipeline_langfuse():
     try:
-        mp = SelfQueryPipeline()
+        parent = os.path.dirname(os.path.dirname(__file__))
+        media_path = os.path.join(parent, 'media')
+        mp = SelfQueryPipeline(docs_folder_path=media_path)
         mp.main_pipeline(langfuse_handler)
     except Exception as e:
         print(e)

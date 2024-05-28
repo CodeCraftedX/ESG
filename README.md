@@ -61,10 +61,10 @@ CREATE TABLE information (
 
 ```sql
 INSERT INTO information (name, status) VALUES
-('ESG_2015_education.pdf', 'LOADED'),
-('ISO-22000_food.pdf', 'LOADED'),
-('ISO-13485_medical_devices.pdf', 'LOADED'),
-('iso-37001_anti_bribery.pdf', 'LOADED');
+('/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/ESG_2015_education.pdf', 'LOADED'),
+('/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/ISO-22000_food.pdf', 'LOADED'),
+('/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/ISO-13485_medical_devices.pdf', 'LOADED'),
+('/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/iso-37001_anti_bribery.pdf', 'LOADED');
 ```
 
 Or if you want to use terminal based approach to access the postgres database to define schema inside the `postgres` database you need to run the following commands to get access to the database:

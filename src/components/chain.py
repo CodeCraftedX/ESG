@@ -52,41 +52,7 @@ class Chainer:
             return_source_documents=True  # Ensure the chain returns source documents
         )
 
-        if use_flare:
-            # Different set of parameters and init
-            return FlareChain.from_llm(**params)
-
-        # Create the prompt for generating questions
-        document_prompt = PromptTemplate(
-            input_variables=["page_content"],
-            template="{page_content}"
-        )
-
-        # Combine documents chain
-        template = (
-            "Combine the chat history and follow-up question into "
-            "a standalone question. Chat History: {chat_history} "
-            "Follow-up question: {question}"
-        )
-        prompt = PromptTemplate.from_template(template)
-        llm = OpenAI()  # Ensure this is the correct way to instantiate your LLM
-        llm_chain = LLMChain(llm=llm, prompt=prompt)
-
-        combine_docs_chain = StuffDocumentsChain(
-            llm_chain=llm_chain,
-            document_prompt=document_prompt,
-            document_variable_name="chat_history"
-        )
-
-        conv_retrieval_chain = ConversationalRetrievalChain(
-            question_generator=llm_chain,
-            retriever=retriever,
-            combine_docs_chain=combine_docs_chain,
-            return_source_documents=True,
-            return_generated_question=True
-        )
-
-        return conv_retrieval_chain.from_llm(**params)
+        return ConversationalRetrievalChain.from_llm(**params)
 
     def moderated_chain(
             self, 

@@ -4,13 +4,14 @@ from langchain_community.document_loaders.csv_loader import CSVLoader
 from langchain_community.document_loaders.text import TextLoader
 from langchain_community.document_loaders.word_document import Docx2txtLoader
 
+from langchain.docstore.document import Document
 
 class DataLoader:
     """
     Contains methods to load data using LangChain loaders for different file types and loading schemes.
     """
 
-    def load_documents(self, file: str, filetype: str = '.pdf', meta_load=True)  -> Union[List[PyMuPDFLoader], List[CSVLoader], List[TextLoader], List[Docx2txtLoader]]:
+    def load_documents(self, file: str, filetype: str = '.pdf', meta_load=True)  -> List[Document]:
         """
         Loads files such as PDF, Docx, CSV.
         PyMuPDFLoader : Returns loaded file as a List of dictionary objects of the document. Each dict obj is one page.

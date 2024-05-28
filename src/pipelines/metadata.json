@@ -1,0 +1,42 @@
+{
+    "/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/ISO-13485_medical_devices.pdf": {
+        "standard_title": "ISO 13485:2016 Medical Devices - Quality Management Systems - Requirements for Regulatory Purposes",
+        "publication_date": "2016-03-01",
+        "standard_abstract": "Specifies requirements for a quality management system where an organization needs to demonstrate its ability to provide medical devices and related services that consistently meet customer and applicable regulatory requirements.",
+        "standard_edition": "Third Edition",
+        "standard_reference_number": "ISO 13485:2016",
+        "related_standards": "ISO 9001,ISO 14971",
+        "authorizing_body": "ISO",
+        "revision_history": "ISO 13485:2003"
+    },
+    "/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/ESG_2015_education.pdf": {
+        "standard_title": "ESG 2015 Standards and Guidelines for Quality Assurance in the European Higher Education Area (ESG)",
+        "publication_date": "2015-05-15",
+        "standard_abstract": "The ESG are a set of standards and guidelines for internal and external quality assurance in higher education in the European Higher Education Area (EHEA).",
+        "standard_edition": "Second Edition",
+        "standard_reference_number": "ESG 2015",
+        "related_standards": "ENQA 2009,Bologna Process",
+        "authorizing_body": "ENQA",
+        "revision_history": "ESG 2005"
+    },
+    "/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/iso-37001_anti_bribery.pdf": {
+        "standard_title": "ISO 37001:2016 Anti-Bribery Management Systems - Requirements with Guidance for Use",
+        "publication_date": "2016-10-15",
+        "standard_abstract": "Specifies requirements and provides guidance for establishing, implementing, maintaining, reviewing, and improving an anti-bribery management system.",
+        "standard_edition": "First Edition",
+        "standard_reference_number": "ISO 37001:2016",
+        "related_standards": "ISO 19600,ISO 31000",
+        "authorizing_body": "ISO",
+        "revision_history": "N/A (First Edition)"
+    },
+    "/mnt/c/Users/Dell/Desktop/AxiomWorld/ESG/media/ISO-22000_food.pdf": {
+        "standard_title": "ISO 22000:2018 Food Safety Management Systems - Requirements for Any Organization in the Food Chain",
+        "publication_date": "2018-06-19",
+        "standard_abstract": "Specifies requirements for a food safety management system to ensure that food is safe along the food chain, up to the point of final consumption.",
+        "standard_edition": "Second Edition",
+        "standard_reference_number": "ISO 22000:2018",
+        "related_standards": "ISO 9001,ISO 14001,HACCP",
+        "authorizing_body": "ISO",
+        "revision_history": "ISO 22000:2005"
+    }
+}

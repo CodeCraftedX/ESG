@@ -9,7 +9,7 @@ from langchain_openai import ChatOpenAI
 from langchain.retrievers import ParentDocumentRetriever
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain.chains.query_constructor.schema import AttributeInfo
-from typing import List, Sequence
+from typing import List, Sequence, Optional
 import chromadb
 
 class Retriever:
@@ -84,7 +84,7 @@ class Retriever:
         store,
         chroma_client: chromadb.Client,
         collection_name: str,
-        child_metadata_fields: Sequence[str],
+        child_metadata_fields: Optional[Sequence[str]] = None,
         embeddings = OpenAIEmbeddings(),
     ) -> BaseRetriever:
         """
