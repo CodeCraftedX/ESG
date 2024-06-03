@@ -1,4 +1,5 @@
 # Direct to pysqlite3 for chroma compliance
+# Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
 __import__('pysqlite3')
 import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
@@ -33,6 +34,7 @@ class Transformer:
         """
         Splits string into chunks and returns a list of chunks.
         Uses character based chuncking.# Direct to pysqlite3 for chroma compliance
+# Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
 
         """
         text_splitter = RecursiveCharacterTextSplitter(

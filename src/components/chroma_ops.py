@@ -8,6 +8,7 @@ from typing import Union, Dict, Any
 from chromadb.api import ClientAPI
 
 # Direct to pysqlite3 for chroma compliance
+# Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
 __import__('pysqlite3')
 import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')

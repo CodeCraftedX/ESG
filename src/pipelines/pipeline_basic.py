@@ -1,8 +1,9 @@
 # Direct to pysqlite3 for chroma compliance
+# Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
 __import__('pysqlite3')
 import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
-sys.path.append("..")
+sys.path.append("..") # For getting access to the components folder
 from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
@@ -33,7 +34,6 @@ from typing import List, Tuple, Union, Any, Dict
 from chromadb.api.models.Collection import Collection
 # load env vars
 load_dotenv()
-
 
 metadata_field_info = [
     AttributeInfo(
@@ -324,7 +324,7 @@ class MainPipeline:
             retrieved_embeds = iso_collection.peek(limit=100000)
             return len(retrieved_embeds["embeddings"])
         except Exception as e:
-            raise e
+            return 0
 
     def __pipeline_setup_LLM(self, vec_ops: ChromaOps, collection_name: str) -> Tuple[BaseChatMemory, Chain]:
         """
@@ -378,7 +378,8 @@ class MainPipeline:
             else:
                 lang_response = conv_chain.invoke(params, config={"callbacks": [langfuse_handler]})
             
-            print("LLM Response: ", lang_response)
+            print("LLM Response: ", lang_response["answer"])
+            print(self.__generate_unique_references(lang_response['source_documents']))
         
         except httpx.UnsupportedProtocol as mapped_exc:
             # Handle the specific exception
@@ -473,6 +474,28 @@ class MainPipeline:
     
     def __get_topic_from_query(self, query: str) -> Union[None, str]:
         return route_layer(query).name
+    
+    def __generate_unique_references(self, docs):
+        unique_references = set()
+        for doc in docs:
+            metadata = doc.metadata
+            ref = (f"Author: {metadata.get('author', 'N/A')}\n"
+                f"Authorizing Body: {metadata.get('authorizing_body', 'N/A')}\n"
+                f"File Path: {metadata.get('file_path', 'N/A')}\n"
+                f"Page: {metadata.get('page', 'N/A')}\n"
+                f"Publication Date: {metadata.get('publication_date', 'N/A')}\n"
+                f"Related Standards: {metadata.get('related_standards', 'N/A')}\n"
+                f"Revision History: {metadata.get('revision_history', 'N/A')}\n"
+                f"Source: {metadata.get('source', 'N/A')}\n"
+                f"Standard Abstract: {metadata.get('standard_abstract', 'N/A')}\n"
+                f"Standard Edition: {metadata.get('standard_edition', 'N/A')}\n"
+                f"Standard Reference Number: {metadata.get('standard_reference_number', 'N/A')}\n"
+                f"Standard Title: {metadata.get('standard_title', 'N/A')}\n"
+                f"Title: {metadata.get('title', 'N/A')}\n"
+                f"Total Pages: {metadata.get('total_pages', 'N/A')}\n")
+            unique_references.add(ref)
+        
+        return '\n'.join(unique_references)
     
     def main_pipeline(self, langfuse_handler: Union[None, CallbackHandler] = None):
         """

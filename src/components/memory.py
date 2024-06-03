@@ -74,8 +74,12 @@ class ChatMemory:
         This function checks for the OPENAI_API_KEY to call the LLM to summarize the conv.
         """
         # Ensuring that the OpenAI API Key is provided
+        model_path="../../llm/BeenaSamuel/t5_cnn_daily_mail_abstractive_summarizer_v2"
+        pipe = pipeline("summarization", model=model_path, tokenizer=model_path)
+        hf = HuggingFacePipeline(pipeline=pipe)
+
         return ConversationSummaryBufferMemory(
-            llm=OpenAI(temperature=0),
+            llm=hf,
             memory_key='chat_history',
             chat_memory=chat_memory,
             return_messages=True,

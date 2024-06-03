@@ -1,8 +1,10 @@
 # Direct to pysqlite3 for chroma compliance
+# Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
 __import__('pysqlite3')
 import sys
 sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
-sys.path.append("..")
+
+sys.path.append("..") # For getting access to the components folder
 from components.loader import DataLoader
 from components.database_ops import DBOps
 from components.file_reader import get_files
@@ -34,9 +36,7 @@ load_dotenv()
 
 class ParentChildPipeline:
     """
-    Contains pipelines for:
-    - database population
-    - retrieval chains for chat
+    Complete end to end pipeline utilizing Parent Child Retriever
     """
     def __init__(self, docs_folder_path: str) -> None:
         try:
@@ -130,7 +130,6 @@ class ParentChildPipeline:
             return retriever_instance
         except Exception as e:
             raise e
-        
     
     def __pipeline_create_embedding_in_collection(self, docs: List[Document], retriever_instance: BaseRetriever) -> None:
         """
@@ -150,7 +149,7 @@ class ParentChildPipeline:
             retrieved_embeds = iso_collection.peek(limit=100000)
             return len(retrieved_embeds["embeddings"])
         except Exception as e:
-            raise e
+            return 0
 
     def __pipeline_setup_LLM(self, retriever_instance: BaseRetriever) -> Tuple[BaseChatMemory, Chain]:
         """
@@ -204,8 +203,9 @@ class ParentChildPipeline:
             else:
                 lang_response = conv_chain.invoke(params, config={"callbacks": [langfuse_handler]})
             
-            print("LLM Response: ", lang_response)
-        
+            print("LLM Response: ", lang_response["answer"])
+            print(self.__generate_unique_references(lang_response['source_documents']))
+
         except httpx.UnsupportedProtocol as mapped_exc:
             # Handle the specific exception
             print("Couldn't send trace back to LangFuse. Caught UnsupportedProtocol exception:")
@@ -213,6 +213,28 @@ class ParentChildPipeline:
         
         except Exception as e:
             raise e
+    
+    def __generate_unique_references(self, docs):
+        unique_references = set()
+        for doc in docs:
+            metadata = doc.metadata
+            ref = (f"Author: {metadata.get('author', 'N/A')}\n"
+                f"Authorizing Body: {metadata.get('authorizing_body', 'N/A')}\n"
+                f"File Path: {metadata.get('file_path', 'N/A')}\n"
+                f"Page: {metadata.get('page', 'N/A')}\n"
+                f"Publication Date: {metadata.get('publication_date', 'N/A')}\n"
+                f"Related Standards: {metadata.get('related_standards', 'N/A')}\n"
+                f"Revision History: {metadata.get('revision_history', 'N/A')}\n"
+                f"Source: {metadata.get('source', 'N/A')}\n"
+                f"Standard Abstract: {metadata.get('standard_abstract', 'N/A')}\n"
+                f"Standard Edition: {metadata.get('standard_edition', 'N/A')}\n"
+                f"Standard Reference Number: {metadata.get('standard_reference_number', 'N/A')}\n"
+                f"Standard Title: {metadata.get('standard_title', 'N/A')}\n"
+                f"Title: {metadata.get('title', 'N/A')}\n"
+                f"Total Pages: {metadata.get('total_pages', 'N/A')}\n")
+            unique_references.add(ref)
+        
+        return '\n'.join(unique_references)
     
     def __get_metadata_for_files(self, files: List[str], **kwargs: Any) -> Dict[str, Metadata]:
         """
