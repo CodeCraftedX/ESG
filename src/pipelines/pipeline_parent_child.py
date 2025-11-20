@@ -1,8 +1,8 @@
 # Direct to pysqlite3 for chroma compliance
 # Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
-__import__('pysqlite3')
+import sqlite3
 import sys
-sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
 
 sys.path.append("..") # For getting access to the components folder
 from components.loader import DataLoader
@@ -20,7 +20,7 @@ from langfuse.callback import CallbackHandler
 from langchain_openai import ChatOpenAI
 from langchain.schema import BaseRetriever
 from langchain.storage import InMemoryStore
-from langchain.docstore.document import Document
+from langchain_core.documents import Document
 from langchain.memory.chat_memory import BaseChatMemory
 from langchain.chains.base import Chain
 

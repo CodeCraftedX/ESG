@@ -4,7 +4,7 @@ from langchain_community.document_loaders.csv_loader import CSVLoader
 from langchain_community.document_loaders.text import TextLoader
 from langchain_community.document_loaders.word_document import Docx2txtLoader
 
-from langchain.docstore.document import Document
+from langchain_core.documents import Document
 
 class DataLoader:
     """

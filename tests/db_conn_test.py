@@ -6,9 +6,9 @@ This file contains code for testing inter-container connection for
 """
 
 # to handle the chroma DB error for old sqlite3 version
-__import__('pysqlite3')
+import sqlite3
 import sys
-sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
 
 
 import chromadb

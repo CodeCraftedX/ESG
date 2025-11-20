@@ -39,6 +39,34 @@ services:
     networks:
       - esg-network
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: medical-rag-api
+    env_file:
+      - .env
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - chroma_client_host=chroma-db
+      - chroma_client_port=8000
+      - db_host=postgres
+      - db_port=5432
+      - db_user=${db_user}
+      - db_password=${db_password}
+      - db_database=${db_database}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./media:/app/media
+      - ./src:/app/src
+    depends_on:
+      - chroma-db
+      - postgres
+    networks:
+      - esg-network
+    restart: unless-stopped
+
 networks:
   esg-network:
     driver: bridge

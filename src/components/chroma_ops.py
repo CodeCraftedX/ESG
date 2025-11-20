@@ -9,9 +9,9 @@ from chromadb.api import ClientAPI
 
 # Direct to pysqlite3 for chroma compliance
 # Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
-__import__('pysqlite3')
+import sqlite3
 import sys
-sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
 
 # load env vars
 load_dotenv()
@@ -43,9 +43,9 @@ class ChromaOps:
         """
         creates a chroma db client and returns it.
         """
-        __import__('pysqlite3')
+        import sqlite3
         import sys
-        sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+        
 
         chroma_client = chromadb.HttpClient(host=os.environ.get('chroma_client_host'), port = os.environ.get('chroma_client_port'))
         return chroma_client
@@ -83,7 +83,7 @@ class ChromaOps:
     def get_or_create_collection(
             self,
             name: str,
-            embedding_function,
+            embedding_function=None,
             metadata: Dict[str, Any] = None
         ) -> Collection:
         """
@@ -92,14 +92,22 @@ class ChromaOps:
         """
         chroma_client = self.chroma_client()
         try:
-            created_collection = chroma_client.get_or_create_collection(
-                name=name,
-                metadata=metadata,
-                embedding_function=embedding_function,
-            )
+            # For HttpClient, embedding_function is optional and can be None
+            if embedding_function is not None:
+                created_collection = chroma_client.get_or_create_collection(
+                    name=name,
+                    metadata=metadata,
+                    embedding_function=embedding_function,
+                )
+            else:
+                created_collection = chroma_client.get_or_create_collection(
+                    name=name,
+                    metadata=metadata,
+                )
             return created_collection
         except Exception as e:
             print(e)
+            raise
         
 
     def get_collection(

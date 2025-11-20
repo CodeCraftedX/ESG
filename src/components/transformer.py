@@ -1,11 +1,11 @@
 # Direct to pysqlite3 for chroma compliance
 # Refer to issue https://discuss.streamlit.io/t/issues-with-chroma-and-sqlite/47950
-__import__('pysqlite3')
+import sqlite3
 import sys
-sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
 
 from typing import Union, List
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents.base import Document
 
 
@@ -65,4 +65,3 @@ class Transformer:
         )
 
         return text_splitter.split_text(text=text)
-

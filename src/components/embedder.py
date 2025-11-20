@@ -1,12 +1,12 @@
-__import__('pysqlite3')
+import sqlite3
 import sys
-sys.modules['sqlite3'] = sys.modules.pop('pysqlite3')
+
 
 from chromadb.utils import embedding_functions
 from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
 from typing_extensions import List
-from langchain.docstore.document import Document
+from langchain_core.documents import Document
 import openai
 import os
 

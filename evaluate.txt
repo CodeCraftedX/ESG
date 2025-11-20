@@ -1,0 +1,339 @@
+python evaluate.py
+
+================================================================================
+MEDICAL RAG API EVALUATION
+================================================================================
+
+Checking API health...
+✓ API is healthy
+  - Collection: medical-rag
+  - Documents: 337
+  - Vectorstore initialized: True
+  - Chain initialized: None
+
+Running evaluation with 5 questions...
+
+[1/5]
+
+================================================================================
+QUESTION: What is this document about?
+================================================================================
+
+ANSWER:
+--------------------------------------------------------------------------------
+This document is about the control of documented information required by the anti-bribery management system to ensure availability, suitability for use, and 
+protection from loss of confidentiality or integrity.                                                                                                        
+
+SOURCES (7 documents):
+--------------------------------------------------------------------------------
+
+1. Page 19 | Source: media/iso-37001_anti_bribery.pdf
+   Control of documented information
+Documented information required by the anti-bribery management system and by this document shall 
+be controlled to ensure:
+a)       it is available and suitable for use, w...
+
+2. Page 8 | Source: media/ISO-13485_medical_devices.pdf
+   2     Normative references
+The following documents, in whole or in part, are normatively referenced in this document and are 
+indispensable for its application. For dated references, only the edition cit...
+
+3. Page 14 | Source: media/ISO-13485_medical_devices.pdf
+   The quality manual shall outline the structure of the documentation used in the quality management 
+system.
+4.2.3 
+Medical device file
+For each medical device type or medical device family, the organi...
+
+4. Page 2 | Source: media/ISO-22000_food.pdf
+   7.4
+Communication................................................................................................................................................
+....................................15...                                                                                                                    
+5. Page 23 | Source: media/iso-37001_anti_bribery.pdf
+   See Clause A.18 for guidance
+NOTE 2
+In some jurisdictions, the requirement in f) above is prohibited by law. In this case, the organization 
+documents its inability to comply.
+9        Performance evaluati...
+
+6. Page 9 | Source: media/iso-37001_anti_bribery.pdf
+   
+ISO 37001:2016(E)
+Note 2 to entry: Uncertainty is the state, even partial, of deficiency of information related to, understanding or 
+knowledge of, an event, its consequence or likelihood.
+Note 3 to...
+
+7. Page 9 | Source: media/ISO-22000_food.pdf
+   Copyright International Organization for Standardization 
+Provided by IHS Markit under license with ANSI 
+Licensee=Hong Kong Polytechnic University/9976803100, User=Siu, Kit Hang
+Not for Resale, 07/01...
+
+⏱  Response time: 1.32s
+
+[2/5]
+
+================================================================================
+QUESTION: What are the main topics covered in this medical document?
+================================================================================
+
+ANSWER:
+--------------------------------------------------------------------------------
+The main topics covered in this medical document include quality management systems for medical devices, requirements for regulatory purposes, documentation 
+processes, human resources, infrastructure, work environment and contamination control, planning of product realization, customer-related processes, design and development planning, design and development inputs, design and development review, design and development verification, design and development validation, design and development transfer, control of design and development changes, and definitions related to medical devices.                                    
+
+SOURCES (7 documents):
+--------------------------------------------------------------------------------
+
+1. Page 8 | Source: media/ISO-13485_medical_devices.pdf
+   
+Medical devices — Quality management systems — 
+Requirements for regulatory purposes
+1        Scope
+This International Standard specifies requirements for a quality management system where an 
+organizatio...
+
+2. Page 14 | Source: media/ISO-13485_medical_devices.pdf
+   The quality manual shall outline the structure of the documentation used in the quality management 
+system.
+4.2.3 
+Medical device file
+For each medical device type or medical device family, the organi...
+
+3. Page 35 | Source: media/ISO-13485_medical_devices.pdf
+   6.2 Human resources
+—   New requirement for documentation processes of establishing competence, providing 
+needed training and ensuring awareness of personnel.
+6.3 Infrastructure
+—   Adds requirement ...
+
+4. Page 11 | Source: media/ISO-13485_medical_devices.pdf
+   
+ISO 13485:2016(E)
+3.11
+medical device
+instrument, apparatus, implement, machine, appliance, implant, reagent for in vitro use, software, 
+material or other similar or related article, intended by th...
+
+5. Page 34 | Source: media/ISO-13485_medical_devices.pdf
+   —   Limits application of risk to the safety or performance requirements of the medical device 
+or meeting applicable regulatory requirements.
+—   Clarifies that the term "documented" includes the nee...
+
+6. Page 4 | Source: media/ISO-13485_medical_devices.pdf
+   
+ISO 13485:2016(E)
+Foreword
+ISO (the International Organization for Standardization) is a worldwide federation of national standards 
+bodies (ISO member bodies). The work of preparing International S...
+
+7. Page 7 | Source: media/csmj-covid19.pdf
+   13
+Mert Ahmet Kuşkucu. COVID-19 Pathogenesis and Diagnosis
+Cam and Sakura Med J 2022;2(Suppl 1):6-13
+13.      Raghu D, Hamill P, Banaji A, McLaren A, Hsu YT. Assessment of the 
+binding interactions of SAR...
+
+⏱  Response time: 1.50s
+
+[3/5]
+
+================================================================================
+QUESTION: What conditions or diseases are discussed?
+================================================================================
+
+ANSWER:
+--------------------------------------------------------------------------------
+The conditions or diseases discussed in the provided documents include COVID-19, SARS-CoV-2 infection, acute respiratory distress syndrome (ARDS), and immune
+ responses related to these infections. These conditions are characterized by symptoms such as respiratory distress, cytokine storm, immune system responses, and persistent symptoms post-infection. The documents also mention the use of diagnostic tests such as nucleic acid testing strategies, real-time polymerase chain reaction (RT-PCR) assays, serological tests, and computed tomography (CT) scans for the diagnosis of COVID-19.                                        
+
+SOURCES (7 documents):
+--------------------------------------------------------------------------------
+
+1. Page 7 | Source: media/csmj-covid19.pdf
+   13
+Mert Ahmet Kuşkucu. COVID-19 Pathogenesis and Diagnosis
+Cam and Sakura Med J 2022;2(Suppl 1):6-13
+13.      Raghu D, Hamill P, Banaji A, McLaren A, Hsu YT. Assessment of the 
+binding interactions of SAR...
+
+2. Page 8 | Source: media/ISO-13485_medical_devices.pdf
+   
+Medical devices — Quality management systems — 
+Requirements for regulatory purposes
+1        Scope
+This International Standard specifies requirements for a quality management system where an 
+organizatio...
+
+3. Page 14 | Source: media/ISO-22000_food.pdf
+   
+ISO 22000:2018(E)
+Note 2 to entry: It is not to be confused with the availability of, and access to, food ("food security"). 
+Note 3 to entry: This includes feed and animal food.
+[SOURCE: CAC/RCP 1‑...
+
+4. Page 2 | Source: media/csmj-covid19.pdf
+   (21,22).
+COVID-19 Diagnosis
+Clinical signs and respiratory symptoms of patients 
+infected with SARS-CoV-2 are generally the same with the other 
+upper respiratory infections. Therefore, patient anamne...
+
+5. Page 2 | Source: media/csmj-covid19.pdf
+   of antigenic stimulation, CD4+ and CD8+ memory T-cells can 
+remain active for up to four years in individuals with SARS-CoV 
+infection, so these clones are capable of T-cell proliferation, 
+delayed-ty...
+
+6. Page 1 | Source: media/csmj-covid19.pdf
+   compatibility complex [(MHC); or human leukocyte antigen 
+(HLA) in humans]. These structures are then recognized by 
+virus-specific cytotoxic and helper T-lymphocytes. Therefore, 
+understanding the an...
+
+7. Page 7 | Source: media/csmj-covid19.pdf
+   antigen perspective. J Clin Microbiol 2021;59:e02160-e02220. 
+36.      Khalid MF, Selvam K, Jeffry AJN, et al. Performance of rapid antigen 
+tests for COVID-19 diagnosis: a systematic review and meta-anal...
+
+⏱  Response time: 2.35s
+
+[4/5]
+
+================================================================================
+QUESTION: What treatments or procedures are mentioned?
+================================================================================
+
+ANSWER:
+--------------------------------------------------------------------------------
+The treatments or procedures mentioned in the provided documents include diagnosis, prevention, monitoring, treatment, alleviation of disease, investigation,
+ replacement, modification, support of anatomy or physiological processes, supporting or sustaining life, control of conception, disinfection of medical devices, and providing information through in vitro examination of specimens derived from the human body. These treatments or procedures are related to medical devices and their intended uses as outlined in the ISO 13485:2016 standard.                                                                                   
+
+SOURCES (7 documents):
+--------------------------------------------------------------------------------
+
+1. Page 11 | Source: media/ISO-13485_medical_devices.pdf
+   
+ISO 13485:2016(E)
+3.11
+medical device
+instrument, apparatus, implement, machine, appliance, implant, reagent for in vitro use, software, 
+material or other similar or related article, intended by th...
+
+2. Page 9 | Source: media/ISO-13485_medical_devices.pdf
+   [SOURCE: GHTF/SG1/N055:2009, 5.3]
+3.6
+implantable medical device
+medical device which can only be removed by medical or surgical intervention and which is intended to:
+—        be totally or partially intro...
+
+3. Page 23 | Source: media/ISO-13485_medical_devices.pdf
+   
+ISO 13485:2016(E)
+Design validation shall be conducted on representative product. Representative product includes 
+initial production units, batches or their equivalents. The rationale for the choic...
+
+4. Page 31 | Source: media/ISO-13485_medical_devices.pdf
+   
+ISO 13485:2016(E)
+8.3      Control of nonconforming product
+8.3.1
+General
+The organization shall ensure that product which does not conform to product requirements is 
+identified and controlled to prev...
+
+5. Page 35 | Source: media/ISO-13485_medical_devices.pdf
+   
+ISO 13485:2016(E)
+Clause in ISO 13485:2016
+Comment on change compared with ISO 13485:2003
+1 Scope
+—   Indicates the applicability of this International Standard to organizations that are in-
+volved ...
+
+6. Page 7 | Source: media/csmj-covid19.pdf
+   antigen perspective. J Clin Microbiol 2021;59:e02160-e02220. 
+36.      Khalid MF, Selvam K, Jeffry AJN, et al. Performance of rapid antigen 
+tests for COVID-19 diagnosis: a systematic review and meta-anal...
+
+7. Page 15 | Source: media/ISO-13485_medical_devices.pdf
+   The organization shall document procedures to define the controls needed for the identification, 
+storage, security and integrity, retrieval, retention time and disposition of records.
+The organizatio...
+
+⏱  Response time: 2.32s
+
+[5/5]
+
+================================================================================
+QUESTION: Are there any guidelines or recommendations provided?
+================================================================================
+
+ANSWER:
+--------------------------------------------------------------------------------
+Yes, there are guidelines and recommendations provided in the documents. For example, in Document 4, it mentions that the organization shall determine what n
+eeds to be monitored and measured, who is responsible for monitoring, the methods for monitoring, and when the monitoring and measuring shall be performed. Additionally, Document 5 discusses the selection and categorization of control measures based on hazard assessment. These documents provide specific instructions on quality assurance and control measures.                                                                                                               
+
+SOURCES (7 documents):
+--------------------------------------------------------------------------------
+
+1. Page 11 | Source: media/ESG_2015_education.pdf
+   Part 1: Standards and guidelines 
+for internal quality assurance...
+
+2. Page 43 | Source: media/ISO-13485_medical_devices.pdf
+   
+ISO 13485:2016(E)
+Bibliography
+[1]
+ISO 9001:20153), Quality management systems — Requirements
+[2]
+ISO 10012, Measurement management systems — Requirements for measurement processes and 
+measuring ...
+
+3. Page 0 | Source: media/ESG_2015_education.pdf
+   Standards and Guidelines for Quality Assurance 
+in the European Higher Education Area
+ESG 
+2015...
+
+4. Page 23 | Source: media/iso-37001_anti_bribery.pdf
+   See Clause A.18 for guidance
+NOTE 2
+In some jurisdictions, the requirement in f) above is prohibited by law. In this case, the organization 
+documents its inability to comply.
+9        Performance evaluati...
+
+5. Page 32 | Source: media/ISO-22000_food.pdf
+   
+ISO 22000:2018(E)
+b)       the severity of its adverse health effects in relation to the intended use (see 8.5.1.4).
+The organization shall identify any significant food safety hazards.
+The methodology u...
+
+6. Page 45 | Source: media/iso-37001_anti_bribery.pdf
+   avoid making contributions immediately before, during or immediately after contract negotiations.
+A.15.5   In relation to client representative or public official travel, the procedures implemented by ...
+
+7. Page 21 | Source: media/iso-37001_anti_bribery.pdf
+   
+ISO 37001:2016(E)
+NOTE 2
+The factors listed in a), b) and c) above are not exhaustive.
+NOTE 3
+See Clause A.10 for guidance.
+8.3      Financial controls
+The organization shall implement financial contr...
+
+⏱  Response time: 1.91s
+
+================================================================================
+EVALUATION SUMMARY
+================================================================================
+
+Total queries: 5
+Successful: 5
+Failed: 0
+Average response time: 1.88s
+
+Mughees bhai so far that is our application. We have chroma db for vector database storage, and simple open ai llm using langchain in our new approach. 
